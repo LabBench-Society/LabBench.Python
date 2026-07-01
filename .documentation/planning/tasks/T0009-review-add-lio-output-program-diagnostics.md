@@ -4,7 +4,7 @@
 
 - **ID:** `T0009`
 - **Title:** `Add LIO Output Program Diagnostics`
-- **Status:** `Ready`
+- **Status:** `Review`
 - **Type:** `Documentation`
 - **Related Work:** `T0004`, `examples/lio/manual_voltage.py`, `examples/lio/stimulus_program.py`, `examples/lio/trigger_sequence.py`, `examples/lio/waveform_output.py`
 
@@ -66,24 +66,24 @@ Update the LIO output-driving examples so voltage, stimulus program, waveform, t
 
 ## Acceptance Criteria
 
-- [ ] `manual_voltage.py` prints diagnostics for `SetVoltage`, `Stop`, and `ClearPrograms`.
-- [ ] `stimulus_program.py` prints diagnostics for `ClearPrograms`, `SetStimulusProgram`, and `Start`.
-- [ ] `trigger_sequence.py` prints diagnostics for `SetTimingSource`, `SetTriggerArmingPeriod`, `SetTrigger`, `SetTriggerSequence`, and `Start`.
-- [ ] `waveform_output.py` prints diagnostics for `ClearPrograms`, `SetWaveform`, and `Start`.
-- [ ] Dynamic packet diagnostics include raw request bytes after `on_send()` has built the final request packet.
-- [ ] Existing CLI options and callback-based unsolicited message output remain available.
+- [x] `manual_voltage.py` prints diagnostics for `SetVoltage`, `Stop`, and `ClearPrograms`.
+- [x] `stimulus_program.py` prints diagnostics for `ClearPrograms`, `SetStimulusProgram`, and `Start`.
+- [x] `trigger_sequence.py` prints diagnostics for `SetTimingSource`, `SetTriggerArmingPeriod`, `SetTrigger`, `SetTriggerSequence`, and `Start`.
+- [x] `waveform_output.py` prints diagnostics for `ClearPrograms`, `SetWaveform`, and `Start`.
+- [x] Dynamic packet diagnostics include raw request bytes after `on_send()` has built the final request packet.
+- [x] Existing CLI options and callback-based unsolicited message output remain available.
 
 ## Definition of Done
 
-- [ ] All acceptance criteria pass.
-- [ ] The implementation follows existing repository patterns and keeps the change scoped to this issue.
-- [ ] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
-- [ ] Relevant manual validation is completed and documented in this issue.
-- [ ] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
-- [ ] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
-- [ ] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
-- [ ] No unrelated files, generated artifacts, or user changes are reverted or modified.
-- [ ] Any follow-up work is explicitly listed with rationale.
+- [x] All acceptance criteria pass.
+- [x] The implementation follows existing repository patterns and keeps the change scoped to this issue.
+- [x] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
+- [x] Relevant manual validation is completed and documented in this issue.
+- [x] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
+- [x] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
+- [x] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
+- [x] No unrelated files, generated artifacts, or user changes are reverted or modified.
+- [x] Any follow-up work is explicitly listed with rationale.
 
 ## Implementation Notes
 
@@ -111,5 +111,16 @@ Update the LIO output-driving examples so voltage, stimulus program, waveform, t
 
 ## Implementation Agent Notes
 
-None
-
+- Added shared decoded-field helpers in `examples/lio/common.py` and switched the four output-driving examples to `execute_with_diagnostics()` for all in-scope function calls.
+- Added non-actuating fake-device tests in `tests/examples/test_lio_output_diagnostics.py` to verify diagnostics are printed after `on_send()` builds dynamic request packets.
+- Validation results:
+  - `pytest -m unittest tests/examples/test_lio_output_diagnostics.py`: failed before implementation as expected; examples only printed workflow labels.
+  - `pytest -m unittest tests/examples/test_lio_output_diagnostics.py`: passed after implementation, 4 passed.
+  - `python -m compileall examples/lio`: passed.
+  - `python examples/lio/manual_voltage.py --help`: passed.
+  - `python examples/lio/stimulus_program.py --help`: passed.
+  - `python examples/lio/trigger_sequence.py --help`: passed.
+  - `python examples/lio/waveform_output.py --help`: passed.
+  - `pytest -m unittest`: passed, 103 passed, 2 deselected; pytest emitted a cache warning about `.pytest_cache`.
+- Connected-hardware manual validation was not run in this environment; output actuation should still be confirmed on a safe LIO setup before relying on the examples with hardware.
+- No follow-up work identified beyond optional connected-hardware confirmation.

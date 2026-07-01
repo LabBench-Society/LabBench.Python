@@ -3,7 +3,15 @@ import asyncio
 
 import labbench_comm.devices.lio as lio
 
-from common import add_port_argument, attach_print_callbacks, open_lio
+from common import (
+    add_port_argument,
+    attach_print_callbacks,
+    clear_programs_fields,
+    execute_with_diagnostics,
+    open_lio,
+    set_voltage_fields,
+    stop_fields,
+)
 
 
 async def main() -> None:
@@ -19,15 +27,30 @@ async def main() -> None:
         print(f"Setting voltage to {args.voltage:0.3f}V")
         voltage = lio.SetVoltage()
         voltage.voltage = args.voltage
-        await device.execute(voltage)
+        await execute_with_diagnostics(
+            device,
+            voltage,
+            label="Set voltage",
+            decoded_fields=set_voltage_fields,
+        )
 
         await asyncio.sleep(args.hold)
 
         print("Stopping and clearing programs")
         stop = lio.Stop()
         stop.reset_programs = True
-        await device.execute(stop)
-        await device.execute(lio.ClearPrograms())
+        await execute_with_diagnostics(
+            device,
+            stop,
+            label="Stop output programs",
+            decoded_fields=stop_fields,
+        )
+        await execute_with_diagnostics(
+            device,
+            lio.ClearPrograms(),
+            label="Clear programs",
+            decoded_fields=clear_programs_fields,
+        )
 
 
 if __name__ == "__main__":

@@ -4,7 +4,15 @@ import math
 
 import labbench_comm.devices.lio as lio
 
-from common import add_port_argument, attach_print_callbacks, open_lio
+from common import (
+    add_port_argument,
+    attach_print_callbacks,
+    clear_programs_fields,
+    execute_with_diagnostics,
+    open_lio,
+    start_fields,
+    waveform_fields,
+)
 
 
 def sine_samples(count: int, amplitude: float) -> list[float]:
@@ -27,7 +35,12 @@ async def main() -> None:
         attach_print_callbacks(device)
 
         print("Clearing existing programs")
-        await device.execute(lio.ClearPrograms())
+        await execute_with_diagnostics(
+            device,
+            lio.ClearPrograms(),
+            label="Clear programs",
+            decoded_fields=clear_programs_fields,
+        )
 
         print("Uploading waveform")
         waveform = lio.SetWaveform()
@@ -36,7 +49,12 @@ async def main() -> None:
         waveform.offset = 0.0
         waveform.period = 0.0
         waveform.samples.extend(sine_samples(args.samples, args.amplitude))
-        await device.execute(waveform)
+        await execute_with_diagnostics(
+            device,
+            waveform,
+            label="Set waveform",
+            decoded_fields=waveform_fields,
+        )
 
         print("Starting waveform")
         start = lio.Start()
@@ -44,7 +62,12 @@ async def main() -> None:
         start.rate = waveform.rate
         start.reset_on_completion = True
         start.restart_on_completion = False
-        await device.execute(start)
+        await execute_with_diagnostics(
+            device,
+            start,
+            label="Start waveform",
+            decoded_fields=start_fields,
+        )
 
         print(f"Waiting {args.settle:0.1f}s for messages")
         await asyncio.sleep(args.settle)

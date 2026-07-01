@@ -3,7 +3,17 @@ import asyncio
 
 import labbench_comm.devices.lio as lio
 
-from common import add_port_argument, attach_print_callbacks, open_lio
+from common import (
+    add_port_argument,
+    attach_print_callbacks,
+    execute_with_diagnostics,
+    open_lio,
+    sample_period_fields,
+    start_fields,
+    timing_source_fields,
+    trigger_fields,
+    trigger_sequence_fields,
+)
 
 
 async def main() -> None:
@@ -19,19 +29,34 @@ async def main() -> None:
         timing = lio.SetTimingSource()
         timing.port = lio.ResponsePort.RESPONSE_PORT01
         timing.source = lio.TimingSource.SOURCE_GENERATOR_START
-        await device.execute(timing)
+        await execute_with_diagnostics(
+            device,
+            timing,
+            label="Set timing source",
+            decoded_fields=timing_source_fields,
+        )
 
         arming = lio.SetTriggerArmingPeriod()
         arming.port = lio.ResponsePort.RESPONSE_PORT01
         arming.period = 200
-        await device.execute(arming)
+        await execute_with_diagnostics(
+            device,
+            arming,
+            label="Set trigger arming period",
+            decoded_fields=sample_period_fields,
+        )
 
         print("Sending manual trigger")
         trigger = lio.SetTrigger()
         trigger.trigger = True
         trigger.stimulus_trigger = True
         trigger.trigger_code = 1
-        await device.execute(trigger)
+        await execute_with_diagnostics(
+            device,
+            trigger,
+            label="Send manual trigger",
+            decoded_fields=trigger_fields,
+        )
 
         print("Uploading trigger sequence")
         sequence = lio.SetTriggerSequence()
@@ -39,7 +64,12 @@ async def main() -> None:
         sequence.add(lio.TriggerInstruction(1, True, True), duration=10.0)
         sequence.add(lio.TriggerInstruction(0, False, False), duration=100.0)
         sequence.add(lio.TriggerInstruction(2, True, False), duration=10.0)
-        await device.execute(sequence)
+        await execute_with_diagnostics(
+            device,
+            sequence,
+            label="Set trigger sequence",
+            decoded_fields=trigger_sequence_fields,
+        )
 
         print("Starting trigger sequence")
         start = lio.Start()
@@ -47,7 +77,12 @@ async def main() -> None:
         start.rate = sequence.rate
         start.trigger_sequence_repeat = 1
         start.reset_on_completion = True
-        await device.execute(start)
+        await execute_with_diagnostics(
+            device,
+            start,
+            label="Start trigger sequence",
+            decoded_fields=start_fields,
+        )
 
         print(f"Waiting {args.settle:0.1f}s for messages")
         await asyncio.sleep(args.settle)

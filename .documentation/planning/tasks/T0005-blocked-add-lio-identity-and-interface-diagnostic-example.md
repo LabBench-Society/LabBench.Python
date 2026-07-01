@@ -4,7 +4,7 @@
 
 - **ID:** `T0005`
 - **Title:** `Add LIO Identity And Interface Diagnostic Example`
-- **Status:** `Review`
+- **Status:** `Blocked`
 - **Type:** `Documentation`
 - **Related Work:** `T0004`, `examples/lio/device_overview.py`, `examples/lio/read_inputs.py`
 
@@ -116,3 +116,4 @@ Create or extend a LIO diagnostic example that covers device identity, endiannes
   - `pytest -m unittest`: passed, 84 selected, 2 deselected; one pytest cache warning about `.pytest_cache` access/path creation.
   - `git diff --check`: passed; Git reported a line-ending normalization warning for `examples/README.md`.
 - Manual hardware validation was not run in the agent environment because connected LIO hardware was not available. Follow-up for review: run the no-reset example against LIO hardware, and run `--reset-device` only with deliberate operator approval.
+- Status reconciled from `Review` to `Blocked` because the task's manual validation Definition of Done item remains incomplete. The blocking dependency is access to connected LIO hardware and deliberate operator approval before running the reset path.

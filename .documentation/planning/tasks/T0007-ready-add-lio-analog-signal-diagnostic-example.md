@@ -1,0 +1,101 @@
+# Add LIO Analog Signal Diagnostic Example
+
+## Issue Metadata
+
+- **ID:** `T0007`
+- **Title:** `Add LIO Analog Signal Diagnostic Example`
+- **Status:** `Ready`
+- **Type:** `Documentation`
+- **Related Work:** `T0004`, `examples/lio/read_inputs.py`
+
+## Summary
+
+Add or extend a LIO analog diagnostics example so every `AnalogChannel` exposed by the library can be queried with raw request and response diagnostics.
+
+## Problem Statement
+
+- **Current behavior:** `examples/lio/read_inputs.py` reads only five selected analog channels: `RES1_RATING`, `RES1_DETECT`, `TRIG_S13`, `TRIG_S25`, and `SUPPLY_VOLTAGE`.
+- **Desired behavior:** A diagnostic example can query every `AnalogChannel` enum value, or a caller-selected subset, and print the raw `GetAnalogSignal` request and response plus decoded raw value for each channel.
+- **Why this matters:** Full analog-channel coverage helps validate channel IDs, request serialization, and response decoding across the complete LabBench I/O analog surface.
+
+## Scope
+
+### In Scope
+
+- Add a new analog diagnostics example or extend `examples/lio/read_inputs.py`.
+- Cover all `AnalogChannel` members by default, or provide an explicit `--all` mode while preserving a safe useful default.
+- Allow selecting individual analog channels by enum name from the CLI.
+- Use diagnostic output for every `GetAnalogSignal` call.
+- Keep or improve the existing optional listening period for unsolicited input messages.
+
+### Out of Scope
+
+- Do not change `AnalogChannel` values.
+- Do not convert raw analog values into engineering units beyond values already exposed by `GetAnalogSignal`.
+- Do not add hardware assumptions about expected voltages.
+- Do not add dependencies.
+
+## Context for Implementation Agent
+
+- **Relevant files and directories:**
+  - `examples/lio/read_inputs.py`: existing analog and interface input example.
+  - `examples/lio/common.py`: shared connection, callbacks, and diagnostic helper location.
+  - `src/labbench_comm/devices/lio/definitions.py`: `AnalogChannel` enum currently includes `RES1_RATING`, `RES2_RATING`, `RES1_DETECT`, `RES2_DETECT`, `RES1_DDF06`, `RES2_DDF06`, `TRIG_S13`, `TRIG_S25`, `TRIG_MISC`, `TRIG_VTL`, `TRIG_VTH`, and `SUPPLY_VOLTAGE`.
+  - `src/labbench_comm/devices/lio/functions/get_analog_signal.py`: `GetAnalogSignal` has code `0x25`, request field `channel`, response field `value`, request length `1`, and response length `2`.
+- **Relevant existing patterns:**
+  - `read_inputs.py` already attaches print callbacks and sleeps for a configurable listen period.
+- **Inputs, outputs, and contracts:**
+  - For each selected channel, output should include channel name, channel numeric value, request packet bytes, response packet bytes, and decoded `value`.
+- **Environment assumptions:**
+  - Requires connected LIO hardware for live execution.
+- **Known constraints:**
+  - Actual raw values depend on connected hardware and should not be asserted in the example.
+- **Risks and edge cases:**
+  - Unknown channel names from CLI should fail through argparse before opening the device.
+
+## Acceptance Criteria
+
+- [ ] The example can query every current `AnalogChannel` member.
+- [ ] The example can query a caller-selected subset of channels by enum name.
+- [ ] Every `GetAnalogSignal` call prints request diagnostics and response diagnostics.
+- [ ] Every `GetAnalogSignal` call prints decoded channel name, channel numeric ID, and raw response value.
+- [ ] Existing interface status diagnostics in `read_inputs.py` are preserved or moved to a clearly named separate example.
+
+## Definition of Done
+
+- [ ] All acceptance criteria pass.
+- [ ] The implementation follows existing repository patterns and keeps the change scoped to this issue.
+- [ ] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
+- [ ] Relevant manual validation is completed and documented in this issue.
+- [ ] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
+- [ ] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
+- [ ] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
+- [ ] No unrelated files, generated artifacts, or user changes are reverted or modified.
+- [ ] Any follow-up work is explicitly listed with rationale.
+
+## Implementation Notes
+
+- **Suggested approach:** Extend `read_inputs.py` with `--channel` repeatable choices and `--all-channels`, or add `analog_diagnostics.py` and keep `read_inputs.py` as a simpler script.
+- **Preferred patterns/APIs:** Reuse shared diagnostic execution from `common.py`; build argparse choices from `lio.AnalogChannel.__members__`.
+- **Files likely to change:** `examples/lio/read_inputs.py` or `examples/lio/analog_diagnostics.py`, `examples/lio/common.py`.
+- **Files likely not to change:** `src/labbench_comm/**`.
+- **Migration/rollout notes:** Existing common usage should remain compatible.
+- **Testing notes:** Compile and help checks are appropriate; raw hardware values are manual observations.
+- **Potential blockers:** None.
+
+## Validation Plan
+
+- **Automated checks:**
+  - `python -m compileall examples/lio`: validates syntax.
+  - `pytest -m unittest`: validates existing behavior.
+  - `python examples/lio/read_inputs.py --help`: validates existing or extended CLI help.
+- **Manual checks:**
+  - With connected LIO hardware, run the all-channel mode and confirm each current enum member produces one diagnostic `GetAnalogSignal` execution.
+  - Run with one selected channel and confirm only that channel is queried.
+- **Regression checks:**
+  - Existing `read_inputs.py` invocation without new optional arguments should still perform a useful analog read workflow.
+
+## Implementation Agent Notes
+
+None
+

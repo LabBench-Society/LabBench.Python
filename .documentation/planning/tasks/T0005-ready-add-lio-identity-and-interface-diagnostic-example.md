@@ -1,0 +1,108 @@
+# Add LIO Identity And Interface Diagnostic Example
+
+## Issue Metadata
+
+- **ID:** `T0005`
+- **Title:** `Add LIO Identity And Interface Diagnostic Example`
+- **Status:** `Ready`
+- **Type:** `Documentation`
+- **Related Work:** `T0004`, `examples/lio/device_overview.py`, `examples/lio/read_inputs.py`
+
+## Summary
+
+Create or extend a LIO diagnostic example that covers device identity, endianness, trigger-interface logic configuration, interface status reads, and explicitly gated reset behavior.
+
+## Problem Statement
+
+- **Current behavior:** `examples/lio/device_overview.py` covers ping and `DeviceIdentification`; `examples/lio/read_inputs.py` covers `GetInterfaceStatus`. No LIO example uses `GetEndianness`, `SetInterfaceLogic`, or `Reset`.
+- **Desired behavior:** A human can run one interface-focused example and inspect the request and response diagnostics for `DeviceIdentification`, `GetEndianness`, `SetInterfaceLogic`, `GetInterfaceStatus`, and optional `Reset`.
+- **Why this matters:** These functions validate low-level ECP assumptions such as endian marker handling, trigger-interface voltage-level configuration, and reset semantics.
+
+## Scope
+
+### In Scope
+
+- Add a new example under `examples/lio/` or extend `device_overview.py` if that keeps the workflow clearer.
+- Use diagnostic execution output for each function request and response.
+- Cover `DeviceIdentification`, `GetEndianness`, `SetInterfaceLogic`, and `GetInterfaceStatus`.
+- Add `Reset` only behind an explicit opt-in argument such as `--reset-device`, with clear terminal output before executing it.
+
+### Out of Scope
+
+- Do not reset the device by default.
+- Do not change library behavior, enums, function packet layouts, or compatibility checks.
+- Do not add new dependencies.
+- Do not cover response-port sensor indicators or calibration writes; those are separate tasks.
+
+## Context for Implementation Agent
+
+- **Relevant files and directories:**
+  - `examples/lio/device_overview.py`: existing identity and ping example.
+  - `examples/lio/read_inputs.py`: existing `GetInterfaceStatus` example.
+  - `examples/lio/common.py`: shared port, open, callback, and diagnostic helper location.
+  - `src/labbench_comm/devices/lio/functions/get_endianness.py`: `GetEndianness` has code `0x03`, request length `0`, response length `2`, and decoded `endian_marker`.
+  - `src/labbench_comm/devices/lio/functions/set_interface_logic.py`: `SetInterfaceLogic` has code `0x49`, request fields `low_byte_level`, `high_byte_level`, and `logic`; `VoltageLevel.Invalid` raises `ValueError`.
+  - `src/labbench_comm/devices/lio/functions/get_interface_status.py`: `GetInterfaceStatus` has code `0x50`, response fields `low_byte_level`, `high_byte_level`, `valid`, and `logic`.
+  - `src/labbench_comm/devices/lio/functions/reset.py`: `Reset` has code `0x48`, no request payload, and no response payload.
+- **Relevant existing patterns:**
+  - Use `add_port_argument(parser)` and `async with open_lio(args.port) as device`.
+  - Use `attach_print_callbacks(device)` when the example benefits from unsolicited status/event output.
+- **External or internal references:**
+  - `.documentation/documentation/lio/interface-design-description.md`: use as protocol authority when describing reset or interface behavior.
+- **Inputs, outputs, and contracts:**
+  - CLI options should let the user choose low/high `VoltageLevel` and `Logic` names or safe defaults.
+  - Diagnostic output must include both raw packet bytes and decoded fields for request and response where applicable.
+- **Environment assumptions:**
+  - Requires connected LabBench I/O hardware for live execution.
+- **Known constraints:**
+  - `Reset` can affect device state and should never execute accidentally.
+- **Risks and edge cases:**
+  - Invalid enum names from CLI should produce argparse errors rather than uncaught `ValueError` from protocol code.
+
+## Acceptance Criteria
+
+- [ ] The example executes and prints diagnostics for `DeviceIdentification`.
+- [ ] The example executes and prints diagnostics for `GetEndianness`, including the decoded `endian_marker`.
+- [ ] The example executes and prints diagnostics for `SetInterfaceLogic`, including low level, high level, and logic request values.
+- [ ] The example executes and prints diagnostics for `GetInterfaceStatus`, including low level, high level, valid flag, and logic response values.
+- [ ] `Reset` is available only behind an explicit CLI flag and prints diagnostics when used.
+- [ ] Running the example with `--help` succeeds and documents the opt-in nature of reset.
+
+## Definition of Done
+
+- [ ] All acceptance criteria pass.
+- [ ] The implementation follows existing repository patterns and keeps the change scoped to this issue.
+- [ ] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
+- [ ] Relevant manual validation is completed and documented in this issue.
+- [ ] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
+- [ ] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
+- [ ] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
+- [ ] No unrelated files, generated artifacts, or user changes are reverted or modified.
+- [ ] Any follow-up work is explicitly listed with rationale.
+
+## Implementation Notes
+
+- **Suggested approach:** Add `examples/lio/interface_diagnostics.py` to avoid changing the simpler overview example too much.
+- **Preferred patterns/APIs:** Reuse the diagnostic helper from `examples/lio/common.py` if present; if it is not present, add the minimal shared helper needed for this example.
+- **Files likely to change:** `examples/lio/interface_diagnostics.py`, `examples/lio/common.py`.
+- **Files likely not to change:** `src/labbench_comm/**`.
+- **Migration/rollout notes:** Keep existing `device_overview.py` behavior intact unless intentionally extending it.
+- **Testing notes:** Hardware behavior is manual; automated validation can compile examples and run help output.
+- **Potential blockers:** None.
+
+## Validation Plan
+
+- **Automated checks:**
+  - `python -m compileall examples/lio`: validates syntax.
+  - `pytest -m unittest`: validates existing behavior.
+  - `python examples/lio/interface_diagnostics.py --help`: validates CLI help if a new file is added.
+- **Manual checks:**
+  - With connected LIO hardware, run the example without reset and confirm diagnostics for identity, endian marker, interface logic request, and interface status response.
+  - With connected LIO hardware and deliberate operator approval, run the reset flag and confirm reset diagnostics are printed.
+- **Regression checks:**
+  - `python examples/lio/device_overview.py --help`: expected argparse output remains available.
+
+## Implementation Agent Notes
+
+None
+

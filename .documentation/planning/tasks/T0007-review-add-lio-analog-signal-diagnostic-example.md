@@ -4,7 +4,7 @@
 
 - **ID:** `T0007`
 - **Title:** `Add LIO Analog Signal Diagnostic Example`
-- **Status:** `Ready`
+- **Status:** `Review`
 - **Type:** `Documentation`
 - **Related Work:** `T0004`, `examples/lio/read_inputs.py`
 
@@ -55,23 +55,23 @@ Add or extend a LIO analog diagnostics example so every `AnalogChannel` exposed 
 
 ## Acceptance Criteria
 
-- [ ] The example can query every current `AnalogChannel` member.
-- [ ] The example can query a caller-selected subset of channels by enum name.
-- [ ] Every `GetAnalogSignal` call prints request diagnostics and response diagnostics.
-- [ ] Every `GetAnalogSignal` call prints decoded channel name, channel numeric ID, and raw response value.
-- [ ] Existing interface status diagnostics in `read_inputs.py` are preserved or moved to a clearly named separate example.
+- [x] The example can query every current `AnalogChannel` member.
+- [x] The example can query a caller-selected subset of channels by enum name.
+- [x] Every `GetAnalogSignal` call prints request diagnostics and response diagnostics.
+- [x] Every `GetAnalogSignal` call prints decoded channel name, channel numeric ID, and raw response value.
+- [x] Existing interface status diagnostics in `read_inputs.py` are preserved or moved to a clearly named separate example.
 
 ## Definition of Done
 
-- [ ] All acceptance criteria pass.
-- [ ] The implementation follows existing repository patterns and keeps the change scoped to this issue.
-- [ ] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
-- [ ] Relevant manual validation is completed and documented in this issue.
-- [ ] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
-- [ ] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
-- [ ] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
-- [ ] No unrelated files, generated artifacts, or user changes are reverted or modified.
-- [ ] Any follow-up work is explicitly listed with rationale.
+- [x] All acceptance criteria pass.
+- [x] The implementation follows existing repository patterns and keeps the change scoped to this issue.
+- [x] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
+- [x] Relevant manual validation is completed and documented in this issue.
+- [x] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
+- [x] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
+- [x] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
+- [x] No unrelated files, generated artifacts, or user changes are reverted or modified.
+- [x] Any follow-up work is explicitly listed with rationale.
 
 ## Implementation Notes
 
@@ -97,5 +97,18 @@ Add or extend a LIO analog diagnostics example so every `AnalogChannel` exposed 
 
 ## Implementation Agent Notes
 
-None
+Implemented in `examples/lio/read_inputs.py` by adding repeatable `--channel` selection, `--all-channels`, reusable parser/run helpers, and decoded per-channel diagnostics with channel name, numeric ID, and raw response value. Existing interface status diagnostics and the optional unsolicited-message listening period remain in the same example.
 
+Added `tests/examples/test_lio_read_inputs.py` to validate all-channel selection, caller-selected subsets, diagnostic output, help text, and argparse rejection of unknown channel names before the hardware open path.
+
+Actual validation results:
+
+- `pytest tests/examples/test_lio_read_inputs.py -m unittest` -> passed, 4 passed.
+- `python -m compileall examples/lio` -> passed.
+- `python examples/lio/read_inputs.py --help` -> passed and documented `--channel` plus `--all-channels`.
+- `git diff --check` -> passed; reported only the existing Git LF-to-CRLF warning for `examples/lio/read_inputs.py`.
+- `pytest -m unittest` -> passed, 93 passed, 2 deselected; pytest emitted a cache warning about `.pytest_cache`, but tests passed.
+
+Manual hardware validation with a connected LIO device was not run in this session because no hardware was available. The fake-device tests verify command selection and diagnostic output shape; live raw values remain hardware-dependent.
+
+Follow-ups: none.

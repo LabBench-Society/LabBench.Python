@@ -32,7 +32,7 @@ python examples/lio/device_overview.py --port COM3
 | `lio/stimulus_program.py` | Upload and start a simple stimulus program |
 | `lio/waveform_output.py` | Upload and start a waveform output |
 | `lio/trigger_sequence.py` | Configure and run a trigger sequence |
-| `lio/calibration_and_events.py` | Read calibration and event records, optionally write event metadata |
+| `lio/calibration_and_events.py` | Read calibration/event records and dry-run or opt in to persistent maintenance writes |
 
 ## CPAR+ Examples
 

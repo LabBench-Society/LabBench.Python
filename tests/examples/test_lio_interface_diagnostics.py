@@ -80,6 +80,19 @@ def _diagnostic_args(*, reset_device: bool = False) -> argparse.Namespace:
     )
 
 
+@pytest.mark.unittest
+def test_interface_diagnostics_parser_defaults_are_enum_values():
+    module = load_interface_diagnostics()
+
+    args = module.build_parser().parse_args(["--port", "COM5"])
+
+    assert args.port == "COM5"
+    assert args.low_level is lio.VoltageLevel.Unconnected
+    assert args.high_level is lio.VoltageLevel.Unconnected
+    assert args.logic is lio.Logic.Positive
+    assert args.reset_device is False
+
+
 @pytest.mark.asyncio
 @pytest.mark.unittest
 async def test_interface_diagnostics_runs_required_functions_without_reset(capsys):
@@ -110,9 +123,15 @@ async def test_interface_diagnostics_runs_required_functions_without_reset(capsy
 
 @pytest.mark.asyncio
 @pytest.mark.unittest
-async def test_interface_diagnostics_runs_reset_only_when_requested(capsys):
+async def test_interface_diagnostics_runs_reset_only_when_requested(monkeypatch, capsys):
     module = load_interface_diagnostics()
     device = FakeDevice()
+    sleeps: list[int] = []
+
+    async def record_sleep(seconds):
+        sleeps.append(seconds)
+
+    monkeypatch.setattr(module.asyncio, "sleep", record_sleep)
 
     await module.run_diagnostics(device, _diagnostic_args(reset_device=True))
 
@@ -121,6 +140,8 @@ async def test_interface_diagnostics_runs_reset_only_when_requested(capsys):
     assert device.functions[-1] == "Reset"
     assert "Reset requested with --reset-device; executing Reset now." in output
     assert "Function: [0x48] Reset" in output
+    assert "Waiting 5 seconds for device reset recovery." in output
+    assert sleeps == [5]
 
 
 @pytest.mark.unittest

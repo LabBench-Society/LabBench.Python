@@ -9,6 +9,9 @@ import labbench_comm.devices.lio as lio
 from common import add_port_argument, execute_with_diagnostics, open_lio
 
 
+RESET_RECOVERY_SECONDS = 5
+
+
 def enum_parser(
     enum_type: type[IntEnum],
     *,
@@ -51,21 +54,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--low-level",
         type=voltage_parser,
-        default="Unconnected",
+        default=lio.VoltageLevel.Unconnected,
         metavar=voltage_metavar,
         help="Expected trigger-interface low-byte voltage level.",
     )
     parser.add_argument(
         "--high-level",
         type=voltage_parser,
-        default="Unconnected",
+        default=lio.VoltageLevel.Unconnected,
         metavar=voltage_metavar,
         help="Expected trigger-interface high-byte voltage level.",
     )
     parser.add_argument(
         "--logic",
         type=enum_parser(lio.Logic),
-        default="Positive",
+        default=lio.Logic.Positive,
         metavar=enum_metavar(lio.Logic),
         help="Trigger-interface logic convention.",
     )
@@ -160,6 +163,8 @@ async def run_diagnostics(device: lio.LIOCentral, args: argparse.Namespace) -> N
     if args.reset_device:
         print("Reset requested with --reset-device; executing Reset now.")
         await execute_with_diagnostics(device, lio.Reset())
+        print(f"Waiting {RESET_RECOVERY_SECONDS} seconds for device reset recovery.")
+        await asyncio.sleep(RESET_RECOVERY_SECONDS)
     else:
         print("Reset not requested; pass --reset-device to execute Reset.")
 

@@ -4,7 +4,7 @@
 
 - **ID:** `T0005`
 - **Title:** `Add LIO Identity And Interface Diagnostic Example`
-- **Status:** `Blocked`
+- **Status:** `Review`
 - **Type:** `Documentation`
 - **Related Work:** `T0004`, `examples/lio/device_overview.py`, `examples/lio/read_inputs.py`
 
@@ -73,7 +73,7 @@ Create or extend a LIO diagnostic example that covers device identity, endiannes
 - [x] All acceptance criteria pass.
 - [x] The implementation follows existing repository patterns and keeps the change scoped to this issue.
 - [x] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
-- [ ] Relevant manual validation is completed and documented in this issue.
+- [x] Relevant manual validation is completed and documented in this issue.
 - [x] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
 - [x] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
 - [x] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
@@ -105,15 +105,17 @@ Create or extend a LIO diagnostic example that covers device identity, endiannes
 ## Implementation Agent Notes
 
 - Added `examples/lio/interface_diagnostics.py` with diagnostic execution for `DeviceIdentification`, `GetEndianness`, `SetInterfaceLogic`, `GetInterfaceStatus`, and reset only when `--reset-device` is present.
-- Added unit coverage that runs the diagnostic flow against a fake device, verifies reset gating, checks `--help`, and verifies `VoltageLevel.Invalid` is rejected by `argparse` before opening hardware.
+- Added unit coverage that runs the diagnostic flow against a fake device, verifies reset gating and the 5-second recovery wait, checks `--help`, verifies enum defaults are parsed correctly, and verifies `VoltageLevel.Invalid` is rejected by `argparse` before opening hardware.
 - Added the new example to `examples/README.md`.
 - Validation results:
   - `python -m compileall examples/lio`: passed.
   - `python examples/lio/interface_diagnostics.py --help`: passed and documents `--reset-device` as opt-in.
   - `python examples/lio/interface_diagnostics.py --low-level Invalid`: produced the expected `argparse` error before opening hardware.
   - `python examples/lio/device_overview.py --help`: passed.
-  - `pytest -m unittest tests/examples/test_lio_interface_diagnostics.py`: passed, 4 tests.
-  - `pytest -m unittest`: passed, 84 selected, 2 deselected; one pytest cache warning about `.pytest_cache` access/path creation.
-  - `git diff --check`: passed; Git reported a line-ending normalization warning for `examples/README.md`.
-- Manual hardware validation was not run in the agent environment because connected LIO hardware was not available. Follow-up for review: run the no-reset example against LIO hardware, and run `--reset-device` only with deliberate operator approval.
-- Status reconciled from `Review` to `Blocked` because the task's manual validation Definition of Done item remains incomplete. The blocking dependency is access to connected LIO hardware and deliberate operator approval before running the reset path.
+  - `pytest -m unittest tests/examples/test_lio_interface_diagnostics.py`: passed, 5 tests; one pytest cache warning about `.pytest_cache` access/path creation.
+  - `pytest -m unittest`: passed, 85 selected, 2 deselected; one pytest cache warning about `.pytest_cache` access/path creation.
+  - `git diff --check`: passed; Git reported line-ending normalization warnings for `examples/lio/interface_diagnostics.py` and `tests/examples/test_lio_interface_diagnostics.py`.
+- Manual hardware validation was completed on `COM5` after operator approval for the reset path.
+  - `python examples/lio/interface_diagnostics.py --port COM5`: passed. Confirmed diagnostics for identity, endian marker, interface logic request, and interface status response. Observed device `LabBench I/O`, manufacturer `Inventors Way ApS`, version `3.0.0.r1`, serial number `2`, endian marker `0x0001`, interface levels `Unconnected`/`Unconnected`, valid `True`, and logic `Positive`.
+  - `python examples/lio/interface_diagnostics.py --port COM5 --reset-device`: passed after explicit user approval. Confirmed reset diagnostics with request packet `48 00`, response packet `48 00`, and the example waited `5` seconds for reset recovery before exiting.
+- Reset behavior was updated to account for the observed device recovery time by waiting `5` seconds after `Reset`.

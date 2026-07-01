@@ -4,7 +4,7 @@
 
 - **ID:** `T0005`
 - **Title:** `Add LIO Identity And Interface Diagnostic Example`
-- **Status:** `Ready`
+- **Status:** `Review`
 - **Type:** `Documentation`
 - **Related Work:** `T0004`, `examples/lio/device_overview.py`, `examples/lio/read_inputs.py`
 
@@ -61,24 +61,24 @@ Create or extend a LIO diagnostic example that covers device identity, endiannes
 
 ## Acceptance Criteria
 
-- [ ] The example executes and prints diagnostics for `DeviceIdentification`.
-- [ ] The example executes and prints diagnostics for `GetEndianness`, including the decoded `endian_marker`.
-- [ ] The example executes and prints diagnostics for `SetInterfaceLogic`, including low level, high level, and logic request values.
-- [ ] The example executes and prints diagnostics for `GetInterfaceStatus`, including low level, high level, valid flag, and logic response values.
-- [ ] `Reset` is available only behind an explicit CLI flag and prints diagnostics when used.
-- [ ] Running the example with `--help` succeeds and documents the opt-in nature of reset.
+- [x] The example executes and prints diagnostics for `DeviceIdentification`.
+- [x] The example executes and prints diagnostics for `GetEndianness`, including the decoded `endian_marker`.
+- [x] The example executes and prints diagnostics for `SetInterfaceLogic`, including low level, high level, and logic request values.
+- [x] The example executes and prints diagnostics for `GetInterfaceStatus`, including low level, high level, valid flag, and logic response values.
+- [x] `Reset` is available only behind an explicit CLI flag and prints diagnostics when used.
+- [x] Running the example with `--help` succeeds and documents the opt-in nature of reset.
 
 ## Definition of Done
 
-- [ ] All acceptance criteria pass.
-- [ ] The implementation follows existing repository patterns and keeps the change scoped to this issue.
-- [ ] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
+- [x] All acceptance criteria pass.
+- [x] The implementation follows existing repository patterns and keeps the change scoped to this issue.
+- [x] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
 - [ ] Relevant manual validation is completed and documented in this issue.
-- [ ] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
-- [ ] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
-- [ ] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
-- [ ] No unrelated files, generated artifacts, or user changes are reverted or modified.
-- [ ] Any follow-up work is explicitly listed with rationale.
+- [x] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
+- [x] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
+- [x] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
+- [x] No unrelated files, generated artifacts, or user changes are reverted or modified.
+- [x] Any follow-up work is explicitly listed with rationale.
 
 ## Implementation Notes
 
@@ -104,5 +104,15 @@ Create or extend a LIO diagnostic example that covers device identity, endiannes
 
 ## Implementation Agent Notes
 
-None
-
+- Added `examples/lio/interface_diagnostics.py` with diagnostic execution for `DeviceIdentification`, `GetEndianness`, `SetInterfaceLogic`, `GetInterfaceStatus`, and reset only when `--reset-device` is present.
+- Added unit coverage that runs the diagnostic flow against a fake device, verifies reset gating, checks `--help`, and verifies `VoltageLevel.Invalid` is rejected by `argparse` before opening hardware.
+- Added the new example to `examples/README.md`.
+- Validation results:
+  - `python -m compileall examples/lio`: passed.
+  - `python examples/lio/interface_diagnostics.py --help`: passed and documents `--reset-device` as opt-in.
+  - `python examples/lio/interface_diagnostics.py --low-level Invalid`: produced the expected `argparse` error before opening hardware.
+  - `python examples/lio/device_overview.py --help`: passed.
+  - `pytest -m unittest tests/examples/test_lio_interface_diagnostics.py`: passed, 4 tests.
+  - `pytest -m unittest`: passed, 84 selected, 2 deselected; one pytest cache warning about `.pytest_cache` access/path creation.
+  - `git diff --check`: passed; Git reported a line-ending normalization warning for `examples/README.md`.
+- Manual hardware validation was not run in the agent environment because connected LIO hardware was not available. Follow-up for review: run the no-reset example against LIO hardware, and run `--reset-device` only with deliberate operator approval.

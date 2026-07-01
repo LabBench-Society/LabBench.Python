@@ -25,6 +25,7 @@ python examples/lio/device_overview.py --port COM3
 | Script | Purpose |
 | --- | --- |
 | `lio/device_overview.py` | Open the device, ping, read identification, and print incoming messages |
+| `lio/interface_diagnostics.py` | Print identity, endian, trigger-interface logic, status, and opt-in reset diagnostics |
 | `lio/monitor_response_ports.py` | Configure response ports and print status/signal/button/trigger/threshold messages |
 | `lio/read_inputs.py` | Read analog channels and trigger interface status |
 | `lio/manual_voltage.py` | Set a direct output voltage, then stop and clear programs |

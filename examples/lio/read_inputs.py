@@ -3,7 +3,12 @@ import asyncio
 
 import labbench_comm.devices.lio as lio
 
-from common import add_port_argument, attach_print_callbacks, open_lio
+from common import (
+    add_port_argument,
+    attach_print_callbacks,
+    execute_with_diagnostics,
+    open_lio,
+)
 
 
 CHANNELS = [
@@ -28,12 +33,31 @@ async def main() -> None:
         for channel in CHANNELS:
             function = lio.GetAnalogSignal()
             function.channel = channel
-            await device.execute(function)
+            await execute_with_diagnostics(
+                device,
+                function,
+                label=f"Read {channel.name}",
+                decoded_fields=lambda fn, channel=channel: {
+                    "request": {"channel": channel.name},
+                    "response": {"raw": fn.value},
+                },
+            )
             print(f"{channel.name:<16} raw={function.value}")
 
         print("Reading trigger interface status")
         status = lio.GetInterfaceStatus()
-        await device.execute(status)
+        await execute_with_diagnostics(
+            device,
+            status,
+            decoded_fields=lambda fn: {
+                "response": {
+                    "low": fn.low_byte_level.name,
+                    "high": fn.high_byte_level.name,
+                    "valid": fn.valid,
+                    "logic": fn.logic.name,
+                },
+            },
+        )
         print(
             f"low={status.low_byte_level.name} "
             f"high={status.high_byte_level.name} "

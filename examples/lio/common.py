@@ -1,15 +1,24 @@
 import argparse
+from collections.abc import Callable, Iterable, Mapping
 from contextlib import asynccontextmanager
+from typing import Any
 
 import serial.tools.list_ports
 
 from labbench_comm.protocols.bus_central import BusCentral
+from labbench_comm.protocols.device_function import DeviceFunction
+from labbench_comm.protocols.packet import Packet
 from labbench_comm.serial.async_serial_connection import AsyncSerialConnection
 from labbench_comm.serial.connection import PySerialIO
 import labbench_comm.devices.lio as lio
 
 
 BAUDRATE = 57600
+DecodedFields = (
+    Mapping[str, Any]
+    | Iterable[tuple[str, Any]]
+    | Callable[[DeviceFunction], Mapping[str, Any] | Iterable[tuple[str, Any]]]
+)
 
 
 def add_port_argument(parser: argparse.ArgumentParser) -> None:
@@ -58,6 +67,91 @@ def attach_print_callbacks(device: lio.LIOCentral) -> None:
     device.trigger_received.append(print_trigger)
     device.threshold_received.append(print_threshold)
     device.analog_input_received.append(print_analog_input)
+
+
+def packet_hex(packet: Packet) -> str:
+    return packet.to_bytes().hex(" ")
+
+
+def print_function_diagnostics(
+    function: DeviceFunction,
+    *,
+    label: str | None = None,
+    decoded_fields: DecodedFields | None = None,
+) -> None:
+    request = function.request
+    response = function.response
+
+    print(f"Function: {label or str(function)}")
+    print(f"Code: 0x{function.code:02X}")
+    print(f"Request length: {request.length}")
+    print(f"Request packet: {packet_hex(request)}")
+    print(f"Response length: {response.length}")
+    print(f"Response packet: {packet_hex(response)}")
+    print(f"Transmission time: {function.transmission_time} ms")
+
+    fields = _resolve_decoded_fields(function, decoded_fields)
+    if fields is not None:
+        print("Decoded fields:")
+        _print_decoded_fields(fields, indent=2)
+
+
+async def execute_with_diagnostics(
+    device: lio.LIOCentral,
+    function: DeviceFunction,
+    *,
+    label: str | None = None,
+    decoded_fields: DecodedFields | None = None,
+) -> None:
+    try:
+        await device.execute(function)
+    except Exception:
+        print_function_diagnostics(
+            function,
+            label=label,
+            decoded_fields=decoded_fields,
+        )
+        raise
+
+    print_function_diagnostics(
+        function,
+        label=label,
+        decoded_fields=decoded_fields,
+    )
+
+
+def _resolve_decoded_fields(
+    function: DeviceFunction,
+    decoded_fields: DecodedFields | None,
+) -> Mapping[str, Any] | Iterable[tuple[str, Any]] | None:
+    if decoded_fields is None:
+        return None
+
+    if callable(decoded_fields):
+        return decoded_fields(function)
+
+    return decoded_fields
+
+
+def _print_decoded_fields(
+    fields: Mapping[str, Any] | Iterable[tuple[str, Any]],
+    *,
+    indent: int,
+) -> None:
+    for name, value in _field_items(fields):
+        prefix = " " * indent
+        if isinstance(value, Mapping):
+            print(f"{prefix}{name}:")
+            _print_decoded_fields(value, indent=indent + 2)
+        else:
+            print(f"{prefix}{name}: {value}")
+
+
+def _field_items(fields: Mapping[str, Any] | Iterable[tuple[str, Any]]):
+    if isinstance(fields, Mapping):
+        return fields.items()
+
+    return fields
 
 
 def print_status(device: lio.LIOCentral, msg: lio.StatusMessage) -> None:

@@ -4,7 +4,7 @@
 
 - **ID:** `T0004`
 - **Title:** `Add LIO Example Diagnostic Executor`
-- **Status:** `Ready`
+- **Status:** `Review`
 - **Type:** `Documentation`
 - **Related Work:** `examples/lio/common.py`, `.documentation/documentation/lio/interface-design-description.md`
 
@@ -60,24 +60,24 @@ Add shared diagnostic helpers for LIO examples so every example can print the ex
 
 ## Acceptance Criteria
 
-- [ ] `examples/lio/common.py` exposes a reusable async diagnostic execution helper for LIO `DeviceFunction` instances.
-- [ ] The helper prints function label, code in hex, request length, request packet bytes in hex, response length, response packet bytes in hex, and transmission time.
-- [ ] The helper supports caller-supplied decoded request/response fields without hard-coding all LIO function classes.
-- [ ] The helper handles zero-length requests and zero-length responses cleanly.
-- [ ] At least one existing LIO example is updated to use the helper as a smoke integration of the output format.
-- [ ] No library protocol code under `src/labbench_comm/` is changed.
+- [x] `examples/lio/common.py` exposes a reusable async diagnostic execution helper for LIO `DeviceFunction` instances.
+- [x] The helper prints function label, code in hex, request length, request packet bytes in hex, response length, response packet bytes in hex, and transmission time.
+- [x] The helper supports caller-supplied decoded request/response fields without hard-coding all LIO function classes.
+- [x] The helper handles zero-length requests and zero-length responses cleanly.
+- [x] At least one existing LIO example is updated to use the helper as a smoke integration of the output format.
+- [x] No library protocol code under `src/labbench_comm/` is changed.
 
 ## Definition of Done
 
-- [ ] All acceptance criteria pass.
-- [ ] The implementation follows existing repository patterns and keeps the change scoped to this issue.
-- [ ] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
-- [ ] Relevant manual validation is completed and documented in this issue.
-- [ ] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
-- [ ] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
-- [ ] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
-- [ ] No unrelated files, generated artifacts, or user changes are reverted or modified.
-- [ ] Any follow-up work is explicitly listed with rationale.
+- [x] All acceptance criteria pass.
+- [x] The implementation follows existing repository patterns and keeps the change scoped to this issue.
+- [x] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
+- [x] Relevant manual validation is completed and documented in this issue.
+- [x] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
+- [x] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
+- [x] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
+- [x] No unrelated files, generated artifacts, or user changes are reverted or modified.
+- [x] Any follow-up work is explicitly listed with rationale.
 
 ## Implementation Notes
 
@@ -101,5 +101,13 @@ Add shared diagnostic helpers for LIO examples so every example can print the ex
 
 ## Implementation Agent Notes
 
-None
-
+- Added `packet_hex()`, `print_function_diagnostics()`, and `execute_with_diagnostics()` in `examples/lio/common.py`.
+- Updated `examples/lio/read_inputs.py` to use `execute_with_diagnostics()` for analog signal and interface-status reads.
+- Added `tests/examples/test_lio_common.py` covering successful diagnostic output, zero-length request/response packets, decoded field groups, dynamic request packet availability on failure, and exception re-raise behavior.
+- Validation results:
+  - `pytest -m unittest tests/examples/test_lio_common.py`: passed, 2 tests.
+  - `python -m compileall examples/lio`: passed.
+  - `python examples/lio/read_inputs.py --help`: passed, argparse help printed and exit code `0`.
+  - `pytest -m unittest`: passed, 80 selected passed, 2 deselected; pytest reported a cache warning for `.pytest_cache`, not a test failure.
+- Connected LIO hardware validation was not run in this session because no device was available.
+- Follow-up work: none.

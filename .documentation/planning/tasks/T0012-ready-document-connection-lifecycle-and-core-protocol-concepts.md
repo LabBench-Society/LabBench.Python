@@ -4,7 +4,7 @@
 
 - **ID:** `T0012`
 - **Title:** `Document Connection Lifecycle And Core Protocol Concepts`
-- **Status:** `Blocked`
+- **Status:** `Ready`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `T0011`, `src/labbench_comm/serial`, `src/labbench_comm/protocols`, `tests/unit`
 

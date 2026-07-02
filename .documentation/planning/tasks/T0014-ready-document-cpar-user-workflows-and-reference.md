@@ -4,7 +4,7 @@
 
 - **ID:** `T0014`
 - **Title:** `Document CPAR+ User Workflows And Reference`
-- **Status:** `Blocked`
+- **Status:** `Ready`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `T0011`, `T0012`, `examples/cpar`, `tests/devices/cpar`
 

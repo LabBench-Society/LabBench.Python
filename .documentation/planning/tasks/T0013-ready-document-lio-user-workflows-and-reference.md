@@ -4,7 +4,7 @@
 
 - **ID:** `T0013`
 - **Title:** `Document LIO User Workflows And Reference`
-- **Status:** `Blocked`
+- **Status:** `Ready`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `T0011`, `T0012`, `.documentation/documentation/lio/interface-design-description.md`, `examples/lio`, `tests/devices/lio`, `tests/examples`
 

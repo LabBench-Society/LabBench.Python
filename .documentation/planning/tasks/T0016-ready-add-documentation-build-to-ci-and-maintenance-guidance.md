@@ -4,7 +4,7 @@
 
 - **ID:** `T0016`
 - **Title:** `Add Documentation Build To CI And Maintenance Guidance`
-- **Status:** `Blocked`
+- **Status:** `Ready`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `T0011`, `T0012`, `T0013`, `T0014`, `T0015`, `.github/workflows/ci.yml`, `README.md`, `.documentation/documentation/README.md`
 

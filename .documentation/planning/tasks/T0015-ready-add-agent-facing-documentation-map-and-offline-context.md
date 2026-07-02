@@ -4,7 +4,7 @@
 
 - **ID:** `T0015`
 - **Title:** `Add Agent-Facing Documentation Map And Offline Context`
-- **Status:** `Blocked`
+- **Status:** `Ready`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `T0011`, `T0012`, `T0013`, `T0014`, `AGENTS.md`
 

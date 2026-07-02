@@ -98,6 +98,13 @@ python -m build
 twine check dist/*
 ```
 
+Build local documentation:
+
+```bash
+python -m pip install -e .[dev,docs]
+python -m sphinx -W --keep-going -b html docs docs/_build/html
+```
+
 ## Project Status
 
 This project is in alpha. APIs may change while device support and protocol coverage mature.

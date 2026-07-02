@@ -4,7 +4,7 @@
 
 - **ID:** `T0010`
 - **Title:** `Add Sphinx Documentation Toolchain`
-- **Status:** `Ready`
+- **Status:** `Review`
 - **Type:** `Documentation`
 - **Related Work:** `README.md`, `pyproject.toml`, `.github/workflows/ci.yml`, `.documentation/documentation/README.md`
 
@@ -63,25 +63,25 @@ Add the repository documentation build foundation for source-independent package
 
 ## Acceptance Criteria
 
-- [ ] `pyproject.toml` has a docs-only optional dependency group for Sphinx documentation.
-- [ ] `docs/` contains a Sphinx configuration and index that build successfully.
-- [ ] Any existing `docs/api/` directory is reused or populated instead of replaced with an incompatible layout.
-- [ ] The docs skeleton includes navigation slots for getting started, core concepts, LIO, CPAR+, API reference, and agent guidance, even if later tasks fill the pages.
-- [ ] `docs/_build/` is ignored.
-- [ ] The README or internal documentation map records the local docs build command.
-- [ ] No runtime dependencies or public package behavior change.
+- [x] `pyproject.toml` has a docs-only optional dependency group for Sphinx documentation.
+- [x] `docs/` contains a Sphinx configuration and index that build successfully.
+- [x] Any existing `docs/api/` directory is reused or populated instead of replaced with an incompatible layout.
+- [x] The docs skeleton includes navigation slots for getting started, core concepts, LIO, CPAR+, API reference, and agent guidance, even if later tasks fill the pages.
+- [x] `docs/_build/` is ignored.
+- [x] The README or internal documentation map records the local docs build command.
+- [x] No runtime dependencies or public package behavior change.
 
 ## Definition of Done
 
-- [ ] All acceptance criteria pass.
-- [ ] The implementation follows existing repository patterns and keeps the change scoped to this issue.
-- [ ] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
-- [ ] Relevant manual validation is completed and documented in this issue.
-- [ ] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
-- [ ] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
-- [ ] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
-- [ ] No unrelated files, generated artifacts, or user changes are reverted or modified.
-- [ ] Any follow-up work is explicitly listed with rationale.
+- [x] All acceptance criteria pass.
+- [x] The implementation follows existing repository patterns and keeps the change scoped to this issue.
+- [x] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
+- [x] Relevant manual validation is completed and documented in this issue.
+- [x] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
+- [x] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
+- [x] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
+- [x] No unrelated files, generated artifacts, or user changes are reverted or modified.
+- [x] Any follow-up work is explicitly listed with rationale.
 
 ## Implementation Notes
 
@@ -106,4 +106,15 @@ Add the repository documentation build foundation for source-independent package
 
 ## Implementation Agent Notes
 
-None
+- Added a Sphinx documentation skeleton under `docs/`, with Markdown source support, autodoc API entry pages, Furo HTML theme, and navigation placeholders for getting started, core concepts, LIO, CPAR+, API reference, and agent guidance.
+- Added a docs-only optional dependency group for `sphinx`, `myst-parser`, and `furo`; runtime dependencies and package imports were not changed.
+- Added `docs/_build/` to `.gitignore` and documented the local docs build command in `README.md` and `.documentation/documentation/README.md`.
+- No automated tests were added because this is a documentation-toolchain setup with no executable package behavior change. Existing unit tests and docs/package build validation were run instead.
+- Validation results:
+  - `python -m pip install -e .[dev,docs]`: passed after escalated retry; initial sandboxed attempt could not reach PyPI for build requirements.
+  - `python -m sphinx -W --keep-going -b html docs docs/_build/html`: passed.
+  - `python -m pytest -m unittest -v`: passed, 103 selected passed, 2 deselected, 1 pytest cache warning.
+  - `python -m build`: passed after escalated retry; initial sandboxed attempt could not reach PyPI for isolated build requirements.
+  - `python -m twine check dist\*`: passed after escalated retry; sandboxed attempts hit `PermissionError` reading the generated wheel.
+  - `Test-Path docs/_build/html/index.html; Select-String -Path docs/_build/html/index.html -Pattern "Getting Started|Core Concepts|LabBench I/O|CPAR\+|API Reference|Agent Guidance"`: passed; generated index exists and contains all required navigation labels.
+- Follow-ups: none.

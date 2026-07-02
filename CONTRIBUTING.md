@@ -84,6 +84,19 @@ python -m zipfile -l dist/labbench_comm-[VERSION]-py3-none-any.whl
 
 Check that package modules under `labbench_comm/` are included and tests are not included.
 
+## Documentation
+
+Package documentation lives in `docs/`. Internal evidence, requirements, verification, planning, and protocol analysis live in `.documentation/`.
+
+Build docs locally before submitting documentation changes:
+
+```bash
+python -m pip install -e .[dev,docs]
+python -m sphinx -W --keep-going -b html docs docs/_build/html
+```
+
+Update package docs when public API, examples, packet semantics, safety behavior, or device workflows change. For LIO packet layouts, message fields, function codes, or semantics, use `.documentation/documentation/lio/interface-design-description.md` as the protocol authority.
+
 ## Pull Requests
 
 - Keep changes focused.

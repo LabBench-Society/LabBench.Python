@@ -77,6 +77,21 @@ python examples/lio/manual_voltage.py --port COM3 --voltage 1.0
 python examples/lio/stimulus_program.py --port COM3
 ```
 
+## Documentation
+
+- Package documentation starts at [`docs/index.md`](docs/index.md).
+- Public API reference is in [`docs/api/index.md`](docs/api/index.md).
+- Agent-oriented documentation maps are available in [`llms.txt`](llms.txt) and [`docs/agents.md`](docs/agents.md).
+
+Build local documentation:
+
+```bash
+python -m pip install -e .[dev,docs]
+python -m sphinx -W --keep-going -b html docs docs/_build/html
+```
+
+Update package docs when public API, examples, packet semantics, safety behavior, or device workflows change.
+
 ## Development Setup
 
 This repository uses a `src/` layout. Install it into the same environment that will run tests or examples:
@@ -96,13 +111,6 @@ Build and verify distributions:
 ```bash
 python -m build
 twine check dist/*
-```
-
-Build local documentation:
-
-```bash
-python -m pip install -e .[dev,docs]
-python -m sphinx -W --keep-going -b html docs docs/_build/html
 ```
 
 ## Project Status

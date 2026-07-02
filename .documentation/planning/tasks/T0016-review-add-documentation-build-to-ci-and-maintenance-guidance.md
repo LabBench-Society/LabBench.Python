@@ -4,7 +4,7 @@
 
 - **ID:** `T0016`
 - **Title:** `Add Documentation Build To CI And Maintenance Guidance`
-- **Status:** `Ready`
+- **Status:** `Review`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `T0011`, `T0012`, `T0013`, `T0014`, `T0015`, `.github/workflows/ci.yml`, `README.md`, `.documentation/documentation/README.md`
 
@@ -60,24 +60,24 @@ Wire the completed documentation site into CI and add concise maintenance guidan
 
 ## Acceptance Criteria
 
-- [ ] CI installs `.[dev,docs]`.
-- [ ] CI runs `python -m sphinx -W --keep-going -b html docs docs/_build/html`.
-- [ ] README links to the package docs, API reference, and `llms.txt` or agent guide.
-- [ ] README documents the local docs build command.
-- [ ] Internal documentation guidance states `docs/` is for source-independent public package docs and `.documentation/` is for internal evidence, requirements, verification, planning, and protocol analysis.
-- [ ] Maintenance guidance tells contributors to update docs when public API, examples, packet semantics, safety behavior, or device workflows change.
+- [x] CI installs `.[dev,docs]`.
+- [x] CI runs `python -m sphinx -W --keep-going -b html docs docs/_build/html`.
+- [x] README links to the package docs, API reference, and `llms.txt` or agent guide.
+- [x] README documents the local docs build command.
+- [x] Internal documentation guidance states `docs/` is for source-independent public package docs and `.documentation/` is for internal evidence, requirements, verification, planning, and protocol analysis.
+- [x] Maintenance guidance tells contributors to update docs when public API, examples, packet semantics, safety behavior, or device workflows change.
 
 ## Definition of Done
 
-- [ ] All acceptance criteria pass.
-- [ ] The implementation follows existing repository patterns and keeps the change scoped to this issue.
-- [ ] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
-- [ ] Relevant manual validation is completed and documented in this issue.
-- [ ] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
-- [ ] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
-- [ ] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
-- [ ] No unrelated files, generated artifacts, or user changes are reverted or modified.
-- [ ] Any follow-up work is explicitly listed with rationale.
+- [x] All acceptance criteria pass.
+- [x] The implementation follows existing repository patterns and keeps the change scoped to this issue.
+- [x] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
+- [x] Relevant manual validation is completed and documented in this issue.
+- [x] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
+- [x] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
+- [x] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
+- [x] No unrelated files, generated artifacts, or user changes are reverted or modified.
+- [x] Any follow-up work is explicitly listed with rationale.
 
 ## Implementation Notes
 
@@ -103,4 +103,14 @@ Wire the completed documentation site into CI and add concise maintenance guidan
 
 ## Implementation Agent Notes
 
-Blocked by `T0010`-`T0015` because CI should build the completed docs site rather than fail on intentionally missing predecessor content.
+- `T0010`-`T0015` were in `Review`, so this task was unblocked.
+- No runtime behavior changed; no new tests were added. Existing unit tests, docs build, package build, and metadata checks cover the changed CI/documentation surface.
+- Security, privacy, accessibility, performance, and compatibility review: the change only installs existing docs dependencies in CI, builds local documentation, and updates contributor guidance; no secrets, publishing, runtime behavior, or hosted deployment were added.
+- Manual inspection confirmed README and internal documentation guidance are concise and do not duplicate long-form docs content.
+- Validation results on 2026-07-02:
+  - `python -m pip install -e .[dev,docs]`: passed after retrying with network access because the sandbox blocked PyPI build dependency resolution.
+  - `python -m sphinx -W --keep-going -b html docs docs/_build/html`: passed.
+  - `python -m pytest -m unittest -v`: passed, 103 passed, 2 deselected, 1 pytest cache warning.
+  - `python -m build`: passed after retrying with network access because the sandbox blocked isolated build dependency resolution.
+  - `python -m twine check dist/*`: passed after retrying with unsandboxed read access because the sandbox denied reading the generated wheel.
+- Follow-up work: none.

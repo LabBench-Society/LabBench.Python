@@ -4,7 +4,7 @@
 
 - **ID:** `T0011`
 - **Title:** `Publish Public API Inventory And Reference Policy`
-- **Status:** `Ready`
+- **Status:** `Review`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `src/labbench_comm/__init__.py`, `src/labbench_comm/protocols/__init__.py`, `src/labbench_comm/devices/lio/__init__.py`, `src/labbench_comm/devices/cpar/__init__.py`
 
@@ -14,7 +14,7 @@ Document the public API inventory and create the first generated API reference p
 
 ## Problem Statement
 
-- **Current behavior:** Public imports are mostly discoverable only by reading `__init__.py` files and tests. The current repo does not yet have the Sphinx configuration and index from `T0010`, so there is no stable docs site location for generated API pages.
+- **Current behavior:** Before this task, public imports were mostly discoverable only by reading `__init__.py` files and tests. `T0010` supplied the Sphinx configuration and API reference entry point needed for this task.
 - **Desired behavior:** The docs identify public import paths, generated reference pages, and a clear policy for what belongs in package reference documentation.
 - **Why this matters:** Users and agents need a source-independent way to know what to import and how to interpret generated API pages.
 
@@ -49,29 +49,29 @@ Document the public API inventory and create the first generated API reference p
   - API docs should not require source links to understand signatures and member names.
   - Generated autodoc pages may supplement but not replace the public import inventory.
 - **Known constraints:**
-  - This task is blocked until `T0010` is implemented and the repo has `docs/conf.py`, a docs index, and a build command that works locally.
+  - `T0010` must be implemented before this task can add API pages under the docs site.
   - Avoid documenting `_LIOFunction`, `_LIOMessage`, or other private helpers as public API.
   - Sphinx `autodoc` imports modules; imports must be safe in the docs build environment.
 
 ## Acceptance Criteria
 
-- [ ] API docs explicitly state that the root package exports only `__version__`.
-- [ ] API docs identify `PySerialIO`, `AsyncSerialConnection`, `BusCentral`, protocol primitives, LIO, and CPAR+ as public entry points.
-- [ ] API docs distinguish public modules/imports from implementation details and private helpers.
-- [ ] Generated reference pages build for serial, protocols, LIO, and CPAR+.
-- [ ] Reference policy explains what details must be included when later tasks document functions, messages, and devices.
+- [x] API docs explicitly state that the root package exports only `__version__`.
+- [x] API docs identify `PySerialIO`, `AsyncSerialConnection`, `BusCentral`, protocol primitives, LIO, and CPAR+ as public entry points.
+- [x] API docs distinguish public modules/imports from implementation details and private helpers.
+- [x] Generated reference pages build for serial, protocols, LIO, and CPAR+.
+- [x] Reference policy explains what details must be included when later tasks document functions, messages, and devices.
 
 ## Definition of Done
 
-- [ ] All acceptance criteria pass.
-- [ ] The implementation follows existing repository patterns and keeps the change scoped to this issue.
-- [ ] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
-- [ ] Relevant manual validation is completed and documented in this issue.
-- [ ] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
-- [ ] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
-- [ ] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
-- [ ] No unrelated files, generated artifacts, or user changes are reverted or modified.
-- [ ] Any follow-up work is explicitly listed with rationale.
+- [x] All acceptance criteria pass.
+- [x] The implementation follows existing repository patterns and keeps the change scoped to this issue.
+- [x] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
+- [x] Relevant manual validation is completed and documented in this issue.
+- [x] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
+- [x] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
+- [x] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
+- [x] No unrelated files, generated artifacts, or user changes are reverted or modified.
+- [x] Any follow-up work is explicitly listed with rationale.
 
 ## Implementation Notes
 
@@ -96,3 +96,16 @@ Document the public API inventory and create the first generated API reference p
 ## Implementation Agent Notes
 
 Blocked by `T0010` because the API reference pages need the docs toolchain and navigation entry point created there.
+
+2026-07-02 implementation notes:
+
+- Added handwritten API inventory and reference policy in `docs/api/index.md`.
+- Filled root, serial, protocols, LIO, and CPAR+ API pages with public import guidance and generated autodoc blocks.
+- Used `eval-rst` autodoc blocks for generated object references because direct MyST autodoc fences rendered directive text literally in HTML.
+- Did not add automated tests because this is a documentation-only change with no runtime behavior changes.
+- Manual validation inspected generated HTML for reachable API navigation entries, structured Python object descriptions for serial/protocol/LIO/CPAR+ references, and absence of literal autodoc directive text.
+- Validation: `python -m sphinx -W --keep-going -b html docs docs/_build/html` passed. An intermediate run failed with duplicate LIO/CPAR+ object warnings; duplicate package autodoc blocks were removed and the final run passed.
+- Validation: `python -m pytest -m unittest -v` passed with 103 selected tests passed and 2 hardware tests deselected. Pytest emitted one local `.pytest_cache` warning, but no test failed.
+- Regression check: no `src/` or `examples/` files were changed.
+- Security, privacy, accessibility, performance, and compatibility implications were considered; the change is documentation-only and adds no runtime behavior, data handling, dependency, or hardware actuation change.
+- Follow-ups: none.

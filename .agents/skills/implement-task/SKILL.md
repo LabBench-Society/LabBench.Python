@@ -18,9 +18,13 @@ Implement exactly one existing task from `.documentation/planning/tasks/`.
 5. Inspect the repository paths, commands, contracts, and constraints named in the task.
 6. Implement only the task's In Scope work and Acceptance Criteria.
 7. For executable behavior changes or tasks requiring tests, use `.agents/skills/tdd/SKILL.md`; skip TDD for pure documentation tasks.
-8. Update task checklists only after verification.
-9. Record actual validation commands and results in the task.
-10. Follow the repository commit policy and record the commit hash or why no commit was needed.
+8. Assess documentation impact before completing the task:
+   - Update package docs, README, examples, `llms.txt`, or internal protocol documentation when public API, imports, examples, packet semantics, safety behavior, device workflows, errors, units, limits, defaults, or compatibility change.
+   - If documentation changes, run `python -m sphinx -W --keep-going -b html docs docs/_build/html` and record the result.
+   - If behavior changed but documentation did not, record why no documentation update was needed in the task's Implementation Agent Notes.
+9. Update task checklists only after verification.
+10. Record actual validation commands and results in the task.
+11. Follow the repository commit policy and record the commit hash or why no commit was needed.
 
 ## Guardrails
 
@@ -28,3 +32,4 @@ Implement exactly one existing task from `.documentation/planning/tasks/`.
 - If required context is missing, inspect the repo first; use `Blocked` only when progress depends on missing information or an external decision.
 - Keep task edits factual and compact: status, checklist progress, validation results, blockers, and follow-ups.
 - Do not change task ID after creation.
+- Treat a required documentation update that was not completed as incomplete work, not as an optional follow-up.

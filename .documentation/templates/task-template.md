@@ -52,6 +52,8 @@ Include only facts needed to implement the task.
   - `<compatibility, performance, security, accessibility, rollout, migration, deadline>`
 - **Risks and edge cases:**
   - `<case>`: `<expected handling>`
+- **Documentation impact:**
+  - `<docs, README, examples, llms.txt, internal protocol docs, or "No documentation update expected because ...">`
 
 ## Acceptance Criteria
 
@@ -91,6 +93,7 @@ Provide guidance that reduces ambiguity without hiding requirements outside Acce
 - **Files likely to change:** `<paths, if known>`
 - **Files likely not to change:** `<paths or areas to avoid, if useful>`
 - **Migration/rollout notes:** `<data migration, feature flag, backward compatibility, release concern>`
+- **Documentation notes:** `<expected docs updates, source-of-truth documents, or why none are expected>`
 - **Testing notes:** `<specific fixtures, test commands, scenarios, mocks, or manual checks>`
 - **Potential blockers:** `<unknowns that must be resolved before implementation>`
 
@@ -100,6 +103,7 @@ List exact checks to run or perform.
 
 - **Automated checks:**
   - `<command>`: `<what it validates>`
+  - `python -m sphinx -W --keep-going -b html docs docs/_build/html`: `<include when documentation may change>`
 - **Manual checks:**
   - `<workflow or inspection>`: `<expected result>`
 - **Regression checks:**

@@ -94,6 +94,14 @@ After all tests pass, look for refactor candidates in [`./refactoring.md`](./ref
 
 Never refactor while RED. Get to GREEN first.
 
+### 5. Documentation Review
+
+After behavior tests pass, assess whether the behavior change affects source-independent documentation.
+
+- Update package docs, README, examples, `llms.txt`, or internal protocol documentation when public API, imports, examples, packet semantics, safety behavior, device workflows, errors, units, limits, defaults, or compatibility change.
+- If documentation changes, run `python -m sphinx -W --keep-going -b html docs docs/_build/html` in addition to the relevant behavior tests.
+- If no documentation change is needed, record the reason in the planning task notes or final response.
+
 ## Checklist Per Cycle
 
 ```text
@@ -102,4 +110,13 @@ Never refactor while RED. Get to GREEN first.
 [ ] Test would survive internal refactor
 [ ] Code is minimal for this test
 [ ] No speculative features added
+```
+
+## Final Checklist
+
+```text
+[ ] Relevant behavior tests pass
+[ ] Documentation impact was assessed
+[ ] Required documentation updates are complete
+[ ] Docs build passes when documentation changed
 ```

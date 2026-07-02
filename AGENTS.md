@@ -53,6 +53,15 @@ Run the exact command above with escalated shell permissions directly so it is n
 - Avoid premature optimisation, unnecessary patterns, deep inheritance, and over-engineering. Use clear naming and straightforward control flow. 
 - Complexity must be justified by a concrete requirement.
 
+## Documentation impact
+
+For code or behavior changes, assess whether source-independent documentation must change before finishing.
+
+- Update package docs, README, examples, `llms.txt`, or internal protocol documentation when public API, imports, examples, packet semantics, safety behavior, device workflows, errors, units, limits, defaults, or compatibility change.
+- If LIO packet layouts, message fields, function codes, or firmware semantics change, use `.documentation/documentation/lio/interface-design-description.md` as the protocol authority and update affected public docs consistently.
+- If documentation changes, run `python -m sphinx -W --keep-going -b html docs docs/_build/html` and record the result.
+- If no documentation change is needed for a behavior change, record the reason in the planning task notes or final response.
+
 ## Repo search
 
 Use `rg`/`rg --files` for read-only repository discovery before slower alternatives.

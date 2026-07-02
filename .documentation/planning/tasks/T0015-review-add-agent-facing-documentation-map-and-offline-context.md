@@ -4,7 +4,7 @@
 
 - **ID:** `T0015`
 - **Title:** `Add Agent-Facing Documentation Map And Offline Context`
-- **Status:** `Ready`
+- **Status:** `Review`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `T0011`, `T0012`, `T0013`, `T0014`, `AGENTS.md`
 
@@ -58,23 +58,23 @@ Add root-level agent-facing documentation entry points that summarize where agen
 
 ## Acceptance Criteria
 
-- [ ] Root `llms.txt` exists and links to the docs home, getting started, core concepts, LIO guide, CPAR+ guide, API reference, agent guide, examples, and LIO IDD.
-- [ ] Agent-facing docs identify public imports and discourage private helper usage.
-- [ ] Agent-facing docs include safety warnings for LIO output-driving functions, CPAR+ stimulation functions, and persistent LIO maintenance writes.
-- [ ] `llms.txt` states it is not access control, policy enforcement, or a compliance claim.
-- [ ] An offline context artifact exists, or the docs include an exact command/process for producing one.
+- [x] Root `llms.txt` exists and links to the docs home, getting started, core concepts, LIO guide, CPAR+ guide, API reference, agent guide, examples, and LIO IDD.
+- [x] Agent-facing docs identify public imports and discourage private helper usage.
+- [x] Agent-facing docs include safety warnings for LIO output-driving functions, CPAR+ stimulation functions, and persistent LIO maintenance writes.
+- [x] `llms.txt` states it is not access control, policy enforcement, or a compliance claim.
+- [x] An offline context artifact exists, or the docs include an exact command/process for producing one.
 
 ## Definition of Done
 
-- [ ] All acceptance criteria pass.
-- [ ] The implementation follows existing repository patterns and keeps the change scoped to this issue.
-- [ ] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
-- [ ] Relevant manual validation is completed and documented in this issue.
-- [ ] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
-- [ ] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
-- [ ] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
-- [ ] No unrelated files, generated artifacts, or user changes are reverted or modified.
-- [ ] Any follow-up work is explicitly listed with rationale.
+- [x] All acceptance criteria pass.
+- [x] The implementation follows existing repository patterns and keeps the change scoped to this issue.
+- [x] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
+- [x] Relevant manual validation is completed and documented in this issue.
+- [x] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
+- [x] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
+- [x] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
+- [x] No unrelated files, generated artifacts, or user changes are reverted or modified.
+- [x] Any follow-up work is explicitly listed with rationale.
 
 ## Implementation Notes
 
@@ -97,4 +97,14 @@ Add root-level agent-facing documentation entry points that summarize where agen
 
 ## Implementation Agent Notes
 
-Blocked by `T0010`-`T0014` because `llms.txt` should link to public docs pages that do not exist yet.
+`T0010`-`T0014` were in `Review`, and the needed docs pages existed, so this task was unblocked.
+
+Validation results:
+
+- `python -m sphinx -W --keep-going -b html docs docs/_build/html` failed once because Markdown links from `docs/agents.md` to example README files outside the docs source were treated as missing source documents.
+- Updated those example README references to Sphinx download links.
+- `python -m sphinx -W --keep-going -b html docs docs/_build/html` passed after the link fix.
+- Manual inspection confirmed `llms.txt` links to required docs, examples, and LIO IDD; states it is not access control, policy enforcement, or a compliance claim; and does not include secrets, private data, unpublished plans, or source-tree duplication.
+- Manual inspection confirmed `docs/agents.md` documents public imports, discourages private helper usage, includes required LIO/CPAR+/maintenance safety warnings, and documents an exact PowerShell process for generating `llms-full.txt`.
+- No runtime files changed. No automated code tests were added because this was documentation-only and did not change executable behavior.
+- Follow-ups: none.

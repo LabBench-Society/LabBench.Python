@@ -1,0 +1,37 @@
+# labbench-comm
+
+`labbench-comm` is a Python package for communicating with LabBench devices over
+serial connections. This file is a concise orientation aid for coding agents and
+LLM-assisted tools. It is not access control, policy enforcement, crawler
+policy, provider instructions, or a compliance claim.
+
+## Documentation Map
+
+- [Documentation home](docs/index.md)
+- [Getting started](docs/getting-started.md)
+- [Core concepts](docs/concepts.md)
+- [LabBench I/O guide](docs/lio.md)
+- [CPAR+ guide](docs/cpar.md)
+- [API reference](docs/api/index.md)
+- [Agent guidance](docs/agents.md)
+- [Example index](examples/README.md)
+- [LIO example index](examples/lio/README.md)
+- [LIO interface design description](.documentation/documentation/lio/interface-design-description.md)
+
+## Safety Boundaries
+
+Some LIO and CPAR+ functions actuate connected hardware. Review the device guide
+and examples before running output-driving workflows. Treat LIO calibration,
+serial-number, and event writes as persistent maintenance operations.
+
+## Public API
+
+Prefer the stable imports documented in the [API reference](docs/api/index.md).
+Do not treat implementation modules, private helpers, names beginning with `_`,
+or undocumented helper classes as public API.
+
+## Offline Context
+
+Use the exact process in [Agent guidance](docs/agents.md#offline-context) to
+produce a source-independent `llms-full.txt` context file when a fuller offline
+artifact is needed.

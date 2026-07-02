@@ -82,6 +82,7 @@ python examples/lio/stimulus_program.py --port COM3
 - Package documentation starts at [`docs/index.md`](docs/index.md).
 - Public API reference is in [`docs/api/index.md`](docs/api/index.md).
 - Agent-oriented documentation maps are available in [`llms.txt`](llms.txt) and [`docs/agents.md`](docs/agents.md).
+- Release documentation is published with GitHub Pages at `https://labbench-society.github.io/LabBench.Python/` after `v*` release tags are deployed.
 
 Build local documentation:
 

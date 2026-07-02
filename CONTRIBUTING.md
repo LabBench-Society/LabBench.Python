@@ -95,6 +95,11 @@ python -m pip install -e .[dev,docs]
 python -m sphinx -W --keep-going -b html docs docs/_build/html
 ```
 
+Documentation is published to GitHub Pages from release tags matching `v*`.
+Repository settings must use **Pages -> Build and deployment -> Source -> GitHub Actions**.
+The Pages workflow builds `docs/_build/html` and deploys that generated HTML
+artifact; do not commit generated docs build output.
+
 Update package docs when public API, examples, packet semantics, safety behavior, or device workflows change. For LIO packet layouts, message fields, function codes, or semantics, use `.documentation/documentation/lio/interface-design-description.md` as the protocol authority.
 
 ## Pull Requests

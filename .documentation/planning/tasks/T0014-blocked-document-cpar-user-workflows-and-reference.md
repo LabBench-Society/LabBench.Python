@@ -4,7 +4,7 @@
 
 - **ID:** `T0014`
 - **Title:** `Document CPAR+ User Workflows And Reference`
-- **Status:** `Ready`
+- **Status:** `Blocked`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `T0011`, `T0012`, `examples/cpar`, `tests/devices/cpar`
 
@@ -14,7 +14,7 @@ Add source-independent CPAR+ documentation covering supported device identity, p
 
 ## Problem Statement
 
-- **Current behavior:** CPAR+ behavior is mostly discoverable from source, examples, and tests.
+- **Current behavior:** CPAR+ behavior is mostly discoverable from source, examples, and tests. The public docs site, API policy, and shared core concepts pages from `T0010`-`T0012` are not complete yet.
 - **Desired behavior:** CPAR+ package docs explain how to connect, upload waveform programs, start/stop stimulation, handle status/event messages, collect stimulation samples, and use the public waveform helpers.
 - **Why this matters:** CPAR+ workflows actuate pressure stimulation hardware and require clear source-independent usage and safety guidance.
 
@@ -36,6 +36,9 @@ Add source-independent CPAR+ documentation covering supported device identity, p
 ## Context for Implementation Agent
 
 - **Relevant files and directories:**
+  - `T0010`: blocking predecessor for the docs build skeleton.
+  - `T0011`: blocking predecessor for public import and reference policy.
+  - `T0012`: blocking predecessor for shared lifecycle and protocol concepts that CPAR+ docs should link to instead of duplicating.
   - `src/labbench_comm/devices/cpar/__init__.py`: public CPAR+ exports.
   - `src/labbench_comm/devices/cpar/cpar_central.py`: baudrate `38400`, retries `3`, message registration, latest state, callbacks, stimulation wait, background ping, compatibility check.
   - `src/labbench_comm/devices/cpar/waveform.py`: `WaveformInstruction` dataclass and factory methods.
@@ -57,6 +60,7 @@ Add source-independent CPAR+ documentation covering supported device identity, p
   - `InstructionCodec.MAX_TIME` is 600.0 seconds.
   - `SetWaveformProgram` encodes at most 256 instructions and compares expected versus actual checksum.
 - **Known constraints:**
+  - Blocked until `T0010`-`T0012` establish the docs site, API policy, and shared runtime concepts.
   - CPAR+ workflows can actuate pressure stimulation; safety warnings must be visible before examples.
 
 ## Acceptance Criteria
@@ -82,13 +86,13 @@ Add source-independent CPAR+ documentation covering supported device identity, p
 
 ## Implementation Notes
 
-- **Suggested approach:** Add a dedicated CPAR+ guide and reference sections. Keep examples small and rely on public imports from `labbench_comm.devices.cpar`.
+- **Suggested approach:** After `T0010`-`T0012` are in `Review` or `Done`, add a dedicated CPAR+ guide and reference sections. Keep examples small and rely on public imports from `labbench_comm.devices.cpar`.
 - **Preferred patterns/APIs:** Use tests as evidence for waveform encoding boundaries.
 - **Files likely to change:** `docs/cpar.*`, `docs/api/cpar.*`, `docs/index.*`.
 - **Files likely not to change:** `src/labbench_comm/devices/cpar/**`, `examples/cpar/**`.
 - **Migration/rollout notes:** None.
 - **Testing notes:** Unit tests are sufficient; connected hardware validation is not required for docs.
-- **Potential blockers:** None.
+- **Potential blockers:** Blocked by `T0010`, `T0011`, and `T0012`; unblock when the docs skeleton, API reference policy, and core concepts pages exist.
 
 ## Validation Plan
 
@@ -102,4 +106,4 @@ Add source-independent CPAR+ documentation covering supported device identity, p
 
 ## Implementation Agent Notes
 
-None
+Blocked by `T0010`-`T0012` so the CPAR+ guide can link to established docs navigation, public import policy, and shared protocol concepts.

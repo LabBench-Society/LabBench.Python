@@ -4,7 +4,7 @@
 
 - **ID:** `T0012`
 - **Title:** `Document Connection Lifecycle And Core Protocol Concepts`
-- **Status:** `Ready`
+- **Status:** `Blocked`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `T0011`, `src/labbench_comm/serial`, `src/labbench_comm/protocols`, `tests/unit`
 
@@ -14,7 +14,7 @@ Add source-independent docs for the runtime stack shared by all supported LabBen
 
 ## Problem Statement
 
-- **Current behavior:** The README shows a short connection example, but protocol behavior and lifecycle details are only discoverable from source and tests.
+- **Current behavior:** The README shows a short connection example, but protocol behavior and lifecycle details are only discoverable from source and tests. The docs site skeleton from `T0010` does not exist yet, so this content has no buildable documentation home.
 - **Desired behavior:** Users and agents can understand the shared runtime stack and packet conventions from documentation alone.
 - **Why this matters:** Most device-specific workflows depend on the same transport and protocol assumptions.
 
@@ -35,6 +35,8 @@ Add source-independent docs for the runtime stack shared by all supported LabBen
 ## Context for Implementation Agent
 
 - **Relevant files and directories:**
+  - `T0010`: blocking predecessor; this task should move back to `Ready` only after a buildable docs site exists.
+  - `T0011`: related predecessor for API reference policy and public import inventory.
   - `src/labbench_comm/serial/connection.py`: `PySerialIO` wraps pyserial; reads are non-blocking; writes detect partial writes.
   - `src/labbench_comm/serial/async_serial_connection.py`: async lifecycle, reader task, destuffer attachment, async writes.
   - `src/labbench_comm/protocols/bus_central.py`: request serialization, response matching, timeout, message dispatch, error packet handling.
@@ -52,6 +54,8 @@ Add source-independent docs for the runtime stack shared by all supported LabBen
   - Error/NAK packets use code `0x00`.
   - DLE is `0xFF`, STX is `0xF1`, ETX is `0xF2`.
   - Numeric packet helpers are little-endian unless `Packet.reverse_endianity` is set.
+- **Known constraints:**
+  - Blocked until `T0010` creates the docs build entry point and navigation slots.
 
 ## Acceptance Criteria
 
@@ -75,13 +79,13 @@ Add source-independent docs for the runtime stack shared by all supported LabBen
 
 ## Implementation Notes
 
-- **Suggested approach:** Add a `core-concepts` page and link it from the docs index. Keep protocol details precise but not firmware-specific.
+- **Suggested approach:** After `T0010` is in `Review` or `Done`, add a `core-concepts` page and link it from the docs index. Keep protocol details precise but not firmware-specific.
 - **Preferred patterns/APIs:** Cite exact class and method names in monospace; keep hardware-independent examples runnable in shape but not necessarily executable without hardware.
 - **Files likely to change:** `docs/core-concepts.*`, `docs/getting-started.*`, `docs/index.*`.
 - **Files likely not to change:** `src/labbench_comm/**`, `tests/**`.
 - **Migration/rollout notes:** None.
 - **Testing notes:** Run unit tests and docs build.
-- **Potential blockers:** None.
+- **Potential blockers:** Blocked by `T0010`; unblock when the Sphinx docs site exists.
 
 ## Validation Plan
 
@@ -95,4 +99,4 @@ Add source-independent docs for the runtime stack shared by all supported LabBen
 
 ## Implementation Agent Notes
 
-None
+Blocked by `T0010` because the shared runtime documentation needs the docs structure and navigation created there.

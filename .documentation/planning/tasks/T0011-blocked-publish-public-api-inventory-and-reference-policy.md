@@ -4,7 +4,7 @@
 
 - **ID:** `T0011`
 - **Title:** `Publish Public API Inventory And Reference Policy`
-- **Status:** `Ready`
+- **Status:** `Blocked`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `src/labbench_comm/__init__.py`, `src/labbench_comm/protocols/__init__.py`, `src/labbench_comm/devices/lio/__init__.py`, `src/labbench_comm/devices/cpar/__init__.py`
 
@@ -14,7 +14,7 @@ Document the public API inventory and create the first generated API reference p
 
 ## Problem Statement
 
-- **Current behavior:** Public imports are mostly discoverable only by reading `__init__.py` files and tests.
+- **Current behavior:** Public imports are mostly discoverable only by reading `__init__.py` files and tests. The current repo does not yet have the Sphinx configuration and index from `T0010`, so there is no stable docs site location for generated API pages.
 - **Desired behavior:** The docs identify public import paths, generated reference pages, and a clear policy for what belongs in package reference documentation.
 - **Why this matters:** Users and agents need a source-independent way to know what to import and how to interpret generated API pages.
 
@@ -35,6 +35,7 @@ Document the public API inventory and create the first generated API reference p
 ## Context for Implementation Agent
 
 - **Relevant files and directories:**
+  - `T0010`: blocking predecessor; this task should move back to `Ready` only after `T0010` creates a buildable Sphinx docs site with an API reference entry point.
   - `src/labbench_comm/__init__.py`: exports only `__version__`.
   - `src/labbench_comm/protocols/__init__.py`: exports frame, destuffer, packet, base protocol types, dispatchers, protocol exceptions, and error code.
   - `src/labbench_comm/devices/lio/__init__.py`: exports `LIOCentral`, LIO definitions, functions, messages, and helpers.
@@ -48,6 +49,7 @@ Document the public API inventory and create the first generated API reference p
   - API docs should not require source links to understand signatures and member names.
   - Generated autodoc pages may supplement but not replace the public import inventory.
 - **Known constraints:**
+  - This task is blocked until `T0010` is implemented and the repo has `docs/conf.py`, a docs index, and a build command that works locally.
   - Avoid documenting `_LIOFunction`, `_LIOMessage`, or other private helpers as public API.
   - Sphinx `autodoc` imports modules; imports must be safe in the docs build environment.
 
@@ -73,13 +75,13 @@ Document the public API inventory and create the first generated API reference p
 
 ## Implementation Notes
 
-- **Suggested approach:** Use a combination of handwritten API overview pages and Sphinx `automodule` pages for concrete modules. Prefer documenting package-level public imports manually where autodoc output is ambiguous.
+- **Suggested approach:** After `T0010` is in `Review` or `Done`, use a combination of handwritten API overview pages and Sphinx `automodule` pages for concrete modules. Prefer documenting package-level public imports manually where autodoc output is ambiguous.
 - **Preferred patterns/APIs:** Build with `python -m sphinx -W --keep-going -b html docs docs/_build/html`.
 - **Files likely to change:** `docs/api/**`, possibly `docs/index.*`.
 - **Files likely not to change:** `src/labbench_comm/**` unless a docs import failure reveals a narrow, necessary fix.
 - **Migration/rollout notes:** No runtime migration.
 - **Testing notes:** Inspect generated pages for duplicate or private API clutter.
-- **Potential blockers:** None.
+- **Potential blockers:** Blocked by `T0010`; unblock when the Sphinx docs site and API navigation entry point exist.
 
 ## Validation Plan
 
@@ -93,4 +95,4 @@ Document the public API inventory and create the first generated API reference p
 
 ## Implementation Agent Notes
 
-None
+Blocked by `T0010` because the API reference pages need the docs toolchain and navigation entry point created there.

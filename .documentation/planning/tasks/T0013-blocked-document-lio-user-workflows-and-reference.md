@@ -4,7 +4,7 @@
 
 - **ID:** `T0013`
 - **Title:** `Document LIO User Workflows And Reference`
-- **Status:** `Ready`
+- **Status:** `Blocked`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `T0011`, `T0012`, `.documentation/documentation/lio/interface-design-description.md`, `examples/lio`, `tests/devices/lio`, `tests/examples`
 
@@ -14,7 +14,7 @@ Add source-independent LIO documentation covering supported device identity, saf
 
 ## Problem Statement
 
-- **Current behavior:** LIO behavior is spread across source files, examples, tests, and the internal interface design description.
+- **Current behavior:** LIO behavior is spread across source files, examples, tests, and the internal interface design description. The public docs site, API policy, and shared core concepts pages from `T0010`-`T0012` are not complete yet.
 - **Desired behavior:** LIO package docs explain how to connect to a LIO device, read state and inputs, handle messages, drive outputs safely, and use the public function/message classes.
 - **Why this matters:** LIO has the broadest public surface and includes hardware-actuating workflows that need clear safety and semantic documentation.
 
@@ -36,6 +36,9 @@ Add source-independent LIO documentation covering supported device identity, saf
 ## Context for Implementation Agent
 
 - **Relevant files and directories:**
+  - `T0010`: blocking predecessor for the docs build skeleton.
+  - `T0011`: blocking predecessor for public import and reference policy.
+  - `T0012`: blocking predecessor for shared lifecycle and protocol concepts that LIO docs should link to instead of duplicating.
   - `src/labbench_comm/devices/lio/__init__.py`: public LIO exports.
   - `src/labbench_comm/devices/lio/lio_central.py`: baudrate `57600`, retries `3`, message registration, latest state, callbacks, compatibility check.
   - `src/labbench_comm/devices/lio/functions`: function classes and packet encoders.
@@ -55,6 +58,7 @@ Add source-independent LIO documentation covering supported device identity, saf
   - `SetWaveform` samples are normalized floats clipped to `-1.0..1.0`.
   - Persistent maintenance writes include `WriteCalibration`, `WriteSerialNumber`, and `SetEvent`.
 - **Known constraints:**
+  - Blocked until `T0010`-`T0012` establish the docs site, API policy, and shared runtime concepts.
   - Output-driving workflows can actuate connected hardware; safety warnings must be visible before examples.
   - The root README is not the LIO protocol authority.
 
@@ -81,13 +85,13 @@ Add source-independent LIO documentation covering supported device identity, saf
 
 ## Implementation Notes
 
-- **Suggested approach:** Add a dedicated LIO guide and reference sections. Keep code snippets small and use public imports from `labbench_comm.devices.lio`.
+- **Suggested approach:** After `T0010`-`T0012` are in `Review` or `Done`, add a dedicated LIO guide and reference sections. Keep code snippets small and use public imports from `labbench_comm.devices.lio`.
 - **Preferred patterns/APIs:** Treat IDD-backed facts as authoritative and code/tests as current implementation evidence.
 - **Files likely to change:** `docs/lio.*`, `docs/api/lio.*`, `docs/index.*`.
 - **Files likely not to change:** `src/labbench_comm/devices/lio/**`, `examples/lio/**`.
 - **Migration/rollout notes:** None.
 - **Testing notes:** Unit tests are sufficient; connected hardware validation is not required for docs.
-- **Potential blockers:** None.
+- **Potential blockers:** Blocked by `T0010`, `T0011`, and `T0012`; unblock when the docs skeleton, API reference policy, and core concepts pages exist.
 
 ## Validation Plan
 
@@ -101,4 +105,4 @@ Add source-independent LIO documentation covering supported device identity, saf
 
 ## Implementation Agent Notes
 
-None
+Blocked by `T0010`-`T0012` so the LIO guide can link to established docs navigation, public import policy, and shared protocol concepts.

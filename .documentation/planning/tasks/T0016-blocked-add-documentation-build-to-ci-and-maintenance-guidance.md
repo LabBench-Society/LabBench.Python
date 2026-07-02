@@ -4,7 +4,7 @@
 
 - **ID:** `T0016`
 - **Title:** `Add Documentation Build To CI And Maintenance Guidance`
-- **Status:** `Ready`
+- **Status:** `Blocked`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `T0011`, `T0012`, `T0013`, `T0014`, `T0015`, `.github/workflows/ci.yml`, `README.md`, `.documentation/documentation/README.md`
 
@@ -14,7 +14,7 @@ Wire the completed documentation site into CI and add concise maintenance guidan
 
 ## Problem Statement
 
-- **Current behavior:** CI does not build documentation because no docs site exists yet.
+- **Current behavior:** CI does not build documentation because no docs site exists yet. The full docs site and agent-facing map from `T0010`-`T0015` are not complete.
 - **Desired behavior:** CI installs docs dependencies, builds docs with warnings as errors, and repository docs explain how to keep package docs current.
 - **Why this matters:** Source-independent docs must stay synchronized with public API, examples, packet semantics, and hardware behavior.
 
@@ -36,6 +36,12 @@ Wire the completed documentation site into CI and add concise maintenance guidan
 ## Context for Implementation Agent
 
 - **Relevant files and directories:**
+  - `T0010`: blocking predecessor for docs dependencies and the Sphinx build command.
+  - `T0011`: blocking predecessor for API reference content.
+  - `T0012`: blocking predecessor for core concept docs.
+  - `T0013`: blocking predecessor for LIO docs.
+  - `T0014`: blocking predecessor for CPAR+ docs.
+  - `T0015`: blocking predecessor for `llms.txt` and agent guide links.
   - `.github/workflows/ci.yml`: currently installs the package, runs unit tests, builds distributions, and checks metadata.
   - `README.md`: project orientation, quick start, examples, and development setup.
   - `.documentation/documentation/README.md`: internal docs directory description.
@@ -48,6 +54,7 @@ Wire the completed documentation site into CI and add concise maintenance guidan
   - CI docs command should be the same command documented for local validation.
   - Warnings should fail CI with `-W --keep-going`.
 - **Known constraints:**
+  - Blocked until `T0010`-`T0015` are implemented; otherwise CI may fail on intentionally missing docs pages or links.
   - Avoid generated docs artifacts in Git.
   - Keep README concise; do not duplicate full docs content there.
 
@@ -74,13 +81,13 @@ Wire the completed documentation site into CI and add concise maintenance guidan
 
 ## Implementation Notes
 
-- **Suggested approach:** Add the docs build after unit tests in CI so failures are easy to attribute. Keep README docs section short.
+- **Suggested approach:** After `T0010`-`T0015` are in `Review` or `Done`, add the docs build after unit tests in CI so failures are easy to attribute. Keep README docs section short.
 - **Preferred patterns/APIs:** Use exact commands, not prose-only instructions.
 - **Files likely to change:** `.github/workflows/ci.yml`, `README.md`, `.documentation/documentation/README.md`, possibly `CONTRIBUTING.md`.
 - **Files likely not to change:** `src/**`, tests, examples.
 - **Migration/rollout notes:** Docs CI may initially require fixing warnings introduced by prior tasks before this task can pass.
 - **Testing notes:** Run the same commands as CI locally.
-- **Potential blockers:** None.
+- **Potential blockers:** Blocked by `T0010`-`T0015`; unblock when the documentation site and agent-facing docs map exist and build locally.
 
 ## Validation Plan
 
@@ -96,4 +103,4 @@ Wire the completed documentation site into CI and add concise maintenance guidan
 
 ## Implementation Agent Notes
 
-None
+Blocked by `T0010`-`T0015` because CI should build the completed docs site rather than fail on intentionally missing predecessor content.

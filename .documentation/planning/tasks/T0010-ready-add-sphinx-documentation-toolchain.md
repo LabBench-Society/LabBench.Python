@@ -40,6 +40,7 @@ Add the repository documentation build foundation for source-independent package
   - `.github/workflows/ci.yml`: currently installs `.[dev]`, runs unit tests, builds the package, and checks metadata.
   - `README.md`: current project orientation and development commands.
   - `.documentation/documentation/README.md`: internal documentation directory description.
+  - `docs/`: currently only has an empty `api/` directory in the working tree; there is no `docs/conf.py`, index page, or Sphinx build entry point yet.
   - `.gitignore`: ignores build, dist, cache, coverage, and virtual environment artifacts.
 - **Relevant existing patterns:**
   - Runtime dependencies are limited to `pyserial` and `typing-extensions`; keep docs dependencies optional.
@@ -54,15 +55,17 @@ Add the repository documentation build foundation for source-independent package
   - Project reference: only the docs build should reference these dependencies through an optional `docs` extra; the runtime package must not depend on them.
   - Alternatives: MkDocs plus mkdocstrings, or Markdown-only docs. MkDocs has a strong Markdown workflow but requires extra API tooling; Markdown-only docs have the lowest dependency footprint but do not provide strong API indexing or warning-as-error builds.
   - Impact of not adding: package docs would remain manual and harder for agents to validate without source access.
-  - Compatibility/licensing/security: use permissively licensed, mature packages; keep versions broad enough for maintenance but pinned to reasonable minimums; no generated docs should include secrets or internal-only material.
+  - Compatibility/licensing/security: use permissively licensed, mature packages; choose Python 3.12-compatible minimum versions that are broad enough for maintenance; no generated docs should include secrets or internal-only material.
 - **Known constraints:**
   - Do not silently add runtime dependencies.
   - Generated files under `docs/_build/` must not be committed.
+  - Keep this task focused on buildable navigation and placeholders; later tasks fill the substantive API, protocol, LIO, CPAR+, and agent-facing content.
 
 ## Acceptance Criteria
 
 - [ ] `pyproject.toml` has a docs-only optional dependency group for Sphinx documentation.
 - [ ] `docs/` contains a Sphinx configuration and index that build successfully.
+- [ ] Any existing `docs/api/` directory is reused or populated instead of replaced with an incompatible layout.
 - [ ] The docs skeleton includes navigation slots for getting started, core concepts, LIO, CPAR+, API reference, and agent guidance, even if later tasks fill the pages.
 - [ ] `docs/_build/` is ignored.
 - [ ] The README or internal documentation map records the local docs build command.

@@ -4,7 +4,7 @@
 
 - **ID:** `T0015`
 - **Title:** `Add Agent-Facing Documentation Map And Offline Context`
-- **Status:** `Ready`
+- **Status:** `Blocked`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `T0011`, `T0012`, `T0013`, `T0014`, `AGENTS.md`
 
@@ -14,7 +14,7 @@ Add root-level agent-facing documentation entry points that summarize where agen
 
 ## Problem Statement
 
-- **Current behavior:** Agents have repository instructions and internal docs, but no source-independent documentation map for package usage.
+- **Current behavior:** Agents have repository instructions and internal docs, but no source-independent documentation map for package usage. The public docs pages this map should reference are not complete until `T0010`-`T0014` are implemented.
 - **Desired behavior:** Agents can start from a root documentation map, discover public docs, understand safety boundaries, and find the right reference pages.
 - **Why this matters:** The user explicitly wants docs that let agents use the package without access to source code.
 
@@ -36,6 +36,11 @@ Add root-level agent-facing documentation entry points that summarize where agen
 ## Context for Implementation Agent
 
 - **Relevant files and directories:**
+  - `T0010`: blocking predecessor for the docs site home and navigation.
+  - `T0011`: blocking predecessor for API reference links and public import policy.
+  - `T0012`: blocking predecessor for core concepts links.
+  - `T0013`: blocking predecessor for LIO guide links and safety notes.
+  - `T0014`: blocking predecessor for CPAR+ guide links and safety notes.
   - `AGENTS.md`: repository instructions and package architecture summary.
   - `docs/`: documentation site created and populated by earlier tasks.
   - `examples/README.md` and `examples/lio/README.md`: maintained example maps.
@@ -48,6 +53,7 @@ Add root-level agent-facing documentation entry points that summarize where agen
   - `llms.txt` should be readable as plain Markdown and useful from the repository root.
   - Agent docs should prioritize public imports, safety warnings, validation commands, and source-of-truth order.
 - **Known constraints:**
+  - Blocked until the docs pages listed in the acceptance criteria exist.
   - Avoid including internal planning material except as links where it is the relevant protocol authority.
 
 ## Acceptance Criteria
@@ -72,13 +78,13 @@ Add root-level agent-facing documentation entry points that summarize where agen
 
 ## Implementation Notes
 
-- **Suggested approach:** Keep `llms.txt` short and link-oriented. Put fuller agent guidance in the docs site or `llms-full.txt`.
+- **Suggested approach:** After `T0010`-`T0014` are in `Review` or `Done`, keep `llms.txt` short and link-oriented. Put fuller agent guidance in the docs site or `llms-full.txt`.
 - **Preferred patterns/APIs:** Use Markdown only for root agent files.
 - **Files likely to change:** `llms.txt`, optional `llms-full.txt`, `docs/agent-guide.*`, `docs/index.*`.
 - **Files likely not to change:** `src/**`, tests, examples.
 - **Migration/rollout notes:** None.
 - **Testing notes:** Validate links by building docs and manually inspecting root files.
-- **Potential blockers:** None.
+- **Potential blockers:** Blocked by `T0010`-`T0014`; unblock when the docs site, API reference, core concepts, LIO guide, and CPAR+ guide exist.
 
 ## Validation Plan
 
@@ -91,4 +97,4 @@ Add root-level agent-facing documentation entry points that summarize where agen
 
 ## Implementation Agent Notes
 
-None
+Blocked by `T0010`-`T0014` because `llms.txt` should link to public docs pages that do not exist yet.

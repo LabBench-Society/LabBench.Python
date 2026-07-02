@@ -4,7 +4,7 @@
 
 - **ID:** `T0012`
 - **Title:** `Document Connection Lifecycle And Core Protocol Concepts`
-- **Status:** `Ready`
+- **Status:** `Review`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `T0011`, `src/labbench_comm/serial`, `src/labbench_comm/protocols`, `tests/unit`
 
@@ -55,27 +55,27 @@ Add source-independent docs for the runtime stack shared by all supported LabBen
   - DLE is `0xFF`, STX is `0xF1`, ETX is `0xF2`.
   - Numeric packet helpers are little-endian unless `Packet.reverse_endianity` is set.
 - **Known constraints:**
-  - Blocked until `T0010` creates the docs build entry point and navigation slots.
+  - Unblocked during implementation because `T0010` is in `Review` and the Sphinx docs build entry point exists.
 
 ## Acceptance Criteria
 
-- [ ] Docs explain the four runtime layers and show the standard stack construction pattern.
-- [ ] Docs explain async lifecycle and when `Device.execute()` requires an open connection.
-- [ ] Docs explain frame escaping, packet code ranges, checksum choices, address handling, and little-endian numeric helpers.
-- [ ] Docs explain function request/response execution, dynamic `on_send()` behavior, message dispatch, callback expectations, retries, timeout, and common exceptions.
-- [ ] Examples are small, source-independent, and consistent with tested imports.
+- [x] Docs explain the four runtime layers and show the standard stack construction pattern.
+- [x] Docs explain async lifecycle and when `Device.execute()` requires an open connection.
+- [x] Docs explain frame escaping, packet code ranges, checksum choices, address handling, and little-endian numeric helpers.
+- [x] Docs explain function request/response execution, dynamic `on_send()` behavior, message dispatch, callback expectations, retries, timeout, and common exceptions.
+- [x] Examples are small, source-independent, and consistent with tested imports.
 
 ## Definition of Done
 
-- [ ] All acceptance criteria pass.
-- [ ] The implementation follows existing repository patterns and keeps the change scoped to this issue.
-- [ ] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
-- [ ] Relevant manual validation is completed and documented in this issue.
-- [ ] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
-- [ ] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
-- [ ] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
-- [ ] No unrelated files, generated artifacts, or user changes are reverted or modified.
-- [ ] Any follow-up work is explicitly listed with rationale.
+- [x] All acceptance criteria pass.
+- [x] The implementation follows existing repository patterns and keeps the change scoped to this issue.
+- [x] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
+- [x] Relevant manual validation is completed and documented in this issue.
+- [x] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
+- [x] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
+- [x] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
+- [x] No unrelated files, generated artifacts, or user changes are reverted or modified.
+- [x] Any follow-up work is explicitly listed with rationale.
 
 ## Implementation Notes
 
@@ -85,7 +85,7 @@ Add source-independent docs for the runtime stack shared by all supported LabBen
 - **Files likely not to change:** `src/labbench_comm/**`, `tests/**`.
 - **Migration/rollout notes:** None.
 - **Testing notes:** Run unit tests and docs build.
-- **Potential blockers:** Blocked by `T0010`; unblock when the Sphinx docs site exists.
+- **Potential blockers:** None remaining; the Sphinx docs site from `T0010` exists and builds.
 
 ## Validation Plan
 
@@ -99,4 +99,16 @@ Add source-independent docs for the runtime stack shared by all supported LabBen
 
 ## Implementation Agent Notes
 
-Blocked by `T0010` because the shared runtime documentation needs the docs structure and navigation created there.
+- Replaced the placeholder `docs/concepts.md` page with shared runtime documentation for `PySerialIO`, `AsyncSerialConnection`, `BusCentral`, and `Device`.
+- Expanded `docs/getting-started.md` with small examples for opening a device, pinging, identifying/executing a shared function, registering callbacks, and closing.
+- No executable behavior changed, so no new automated tests were added. Existing docs build and unit tests validate syntax, links, imports, and unchanged described behavior.
+- Validation results:
+  - `python -m sphinx -W --keep-going -b html docs docs/_build/html`: passed.
+  - `python -m pytest -m unittest -v`: passed, 103 selected passed, 2 deselected; one pytest cache warning: could not create `.pytest_cache\v\cache\nodeids` because the file already exists.
+  - `Select-String -Path docs/_build/html/concepts.html -Pattern "PySerialIO|AsyncSerialConnection|BusCentral|Device.execute|Frame.encode|ChecksumAlgorithmType|on_send|PeripheralNotRespondingError|FunctionNotAcknowledgedError|status_received"`: passed; generated page contains the required topics.
+  - `Select-String -Path docs/_build/html/getting-started.html -Pattern "PySerialIO|DeviceIdentification|status_received|async with device"`: passed; generated page contains the expected examples.
+- Manual checks:
+  - Inspected generated `concepts.html` and `getting-started.html` content for clear navigation and source-independent examples.
+  - Confirmed README quick start remains accurate because the docs use the same stack construction pattern.
+- Security, privacy, accessibility, performance, and compatibility implications were considered; this documentation-only change does not alter runtime behavior, data handling, UI behavior, or supported platforms.
+- Follow-ups: none.

@@ -4,7 +4,7 @@
 
 - **ID:** `T0013`
 - **Title:** `Document LIO User Workflows And Reference`
-- **Status:** `Ready`
+- **Status:** `Review`
 - **Type:** `Documentation`
 - **Related Work:** `T0010`, `T0011`, `T0012`, `.documentation/documentation/lio/interface-design-description.md`, `examples/lio`, `tests/devices/lio`, `tests/examples`
 
@@ -64,24 +64,24 @@ Add source-independent LIO documentation covering supported device identity, saf
 
 ## Acceptance Criteria
 
-- [ ] LIO docs state the supported device identity, firmware compatibility, baudrate, and standard connection pattern.
-- [ ] LIO docs explain latest-state fields and all callback lists.
-- [ ] LIO docs cover read workflows for identity, ping, analog signals, interface status, status/signal/button/trigger/threshold messages, calibration, and events.
-- [ ] LIO docs cover output-driving workflows for direct voltage, stimulus programs, waveform output, trigger sequences, start/stop, and clear programs with explicit hardware safety warnings.
-- [ ] LIO function and message summaries include codes, payload purpose, responses, limits, units/scaling, and persistent-write warnings where applicable.
-- [ ] The docs link to maintained LIO examples and the LIO IDD authority.
+- [x] LIO docs state the supported device identity, firmware compatibility, baudrate, and standard connection pattern.
+- [x] LIO docs explain latest-state fields and all callback lists.
+- [x] LIO docs cover read workflows for identity, ping, analog signals, interface status, status/signal/button/trigger/threshold messages, calibration, and events.
+- [x] LIO docs cover output-driving workflows for direct voltage, stimulus programs, waveform output, trigger sequences, start/stop, and clear programs with explicit hardware safety warnings.
+- [x] LIO function and message summaries include codes, payload purpose, responses, limits, units/scaling, and persistent-write warnings where applicable.
+- [x] The docs link to maintained LIO examples and the LIO IDD authority.
 
 ## Definition of Done
 
-- [ ] All acceptance criteria pass.
-- [ ] The implementation follows existing repository patterns and keeps the change scoped to this issue.
-- [ ] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
-- [ ] Relevant manual validation is completed and documented in this issue.
-- [ ] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
-- [ ] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
-- [ ] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
-- [ ] No unrelated files, generated artifacts, or user changes are reverted or modified.
-- [ ] Any follow-up work is explicitly listed with rationale.
+- [x] All acceptance criteria pass.
+- [x] The implementation follows existing repository patterns and keeps the change scoped to this issue.
+- [x] Automated tests are added or updated for changed behavior, or a clear reason is documented for why tests are not appropriate.
+- [x] Relevant manual validation is completed and documented in this issue.
+- [x] Build, lint, type-check, formatting, and test commands relevant to the touched code pass.
+- [x] User-facing text, docs, configuration, examples, or migration notes are updated when behavior changes.
+- [x] Security, privacy, accessibility, performance, and compatibility implications were considered for the changed surface.
+- [x] No unrelated files, generated artifacts, or user changes are reverted or modified.
+- [x] Any follow-up work is explicitly listed with rationale.
 
 ## Implementation Notes
 
@@ -105,4 +105,12 @@ Add source-independent LIO documentation covering supported device identity, saf
 
 ## Implementation Agent Notes
 
-Blocked by `T0010`-`T0012` so the LIO guide can link to established docs navigation, public import policy, and shared protocol concepts.
+- `T0010`, `T0011`, and `T0012` were already in `Review`, so this task was unblocked.
+- Implemented `docs/lio.md` as a public LIO guide/reference. No source code, packet layouts, examples, or behavior were changed.
+- Automated tests were not added because this is documentation-only work; existing docs build, LIO unit tests, and example tests were run instead.
+- Validation:
+  - `python -m sphinx -W --keep-going -b html docs docs/_build/html` initially failed with two MyST missing-reference warnings for Markdown files outside the docs source tree. The links were changed to `{download}` roles.
+  - `python -m sphinx -W --keep-going -b html docs docs/_build/html` passed after the link fix.
+  - `python -m pytest -m unittest tests/devices/lio tests/examples -v` passed: 58 passed, 1 `PytestCacheWarning` about `.pytest_cache` path creation.
+  - Manual built-page inspection confirmed the output-driving safety warning appears immediately under `Output-Driving Workflows` in `docs/_build/html/lio.html` before the output example links.
+- Follow-ups: none.

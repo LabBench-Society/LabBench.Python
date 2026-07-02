@@ -29,7 +29,7 @@ master_doc = "index"
 exclude_patterns = ["_build"]
 
 html_theme = "furo"
-html_title = "labbench-comm"
+html_title = f"labbench-comm {release}"
 html_static_path = []
 
 autosummary_generate = True

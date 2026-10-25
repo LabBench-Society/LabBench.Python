@@ -53,6 +53,7 @@ class EventID(IntEnum):
     EVT_TRIGGER_PORT02 = 9
     EVT_THRESHOLD_PORT01 = 10
     EVT_THRESHOLD_PORT02 = 11
+    EVT_INTERFACE_TRIGGER_ACTIVE = 12
 
 
 class CalibratorID(IntEnum):
@@ -115,6 +116,7 @@ class InputTriggerSource(IntEnum):
     TRIG_BUTTON = 2
     TRIG_TRIGGER_PORT01 = 3
     TRIG_TRIGGER_PORT02 = 4
+    TRIG_INTERFACE_PORT = 5
 
 
 class InstructionType(IntEnum):
@@ -186,7 +188,8 @@ class TimingSource(IntEnum):
     SOURCE_GENERATOR_START = 1
     SOURCE_PORT01 = 2
     SOURCE_PORT02 = 3
-    SOURCE_EOL = 4
+    SOURCE_INTERFACE = 4
+    SOURCE_EOL = 5
 
 
 class VoltageLevel(IntEnum):

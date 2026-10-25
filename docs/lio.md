@@ -244,3 +244,24 @@ editable mode:
 python -m pip install -e .[dev]
 python examples/lio/device_overview.py --port COM3
 ```
+
+
+## DINPUT triggering and response timing
+
+Use `Start.trigger = InputTriggerSource.TRIG_INTERFACE_PORT` (5) for stimulus
+programs, waveforms or trigger sequences. Select
+`SetTimingSource.source = TimingSource.SOURCE_INTERFACE` (4) independently on each
+response port. Accepted DINPUT edges produce `EventID.EVT_INTERFACE_TRIGGER_ACTIVE`
+(12); TRIG IN retains event 4.
+
+Both inputs accept rising edges immediately and suppress further edges independently
+for 20 ms. Ignored edges do not extend this interval or reset response timing. A new
+rising edge is required afterward; a held HIGH does not retrigger. STOP, START and
+automatic rearming retain the interval. Input polarity is independent of interface
+output logic. The 1 ms trigger-to-ACTIVE requirement needs hardware verification;
+the deadband does not add a 20 ms delay to an accepted trigger.
+
+Deploy this library with DINPUT-capable firmware. Older firmware can reject source
+5; older libraries cannot decode event 12. The major-version check alone does not
+guarantee support, and no fallback to TRIG IN occurs. `TimingSource.SOURCE_EOL`
+is a sentinel, not a selectable source, and now has value 5.

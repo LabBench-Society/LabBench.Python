@@ -150,8 +150,6 @@ By default it reads a representative subset:
 
 - `RES1_RATING`
 - `RES1_DETECT`
-- `TRIG_S13`
-- `TRIG_S25`
 - `SUPPLY_VOLTAGE`
 
 Example:

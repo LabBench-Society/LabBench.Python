@@ -2,7 +2,6 @@ import pytest
 
 from labbench_comm.devices.lio import (
     AnalogChannel,
-    AnalogInputMessage,
     ButtonMessage,
     CalibratorID,
     ClearPrograms,
@@ -86,6 +85,7 @@ def make_identification(
 @pytest.mark.unittest
 def test_lio_central_import_and_constructor_defaults():
     device = make_device()
+    assert not hasattr(device, "analog_input_received")
 
     assert isinstance(device, LIOCentral)
     assert device.baudrate == 57600
@@ -578,15 +578,3 @@ def test_other_lio_messages_decode_time_and_values():
     assert button.button == 4
     assert button.state
     assert button.time == 50
-
-    analog_packet = Packet(0x94, 13)
-    analog_packet.insert_byte(0, 3)
-    analog_packet.insert_uint16(1, 256)
-    analog_packet.insert_int32(3, 4096)
-    analog_packet.insert_int32(7, 0)
-    analog_packet.insert_uint16(11, 512)
-    analog = AnalogInputMessage(analog_packet)
-
-    assert analog.pin == 3
-    assert analog.value == 0.5
-    assert analog.voltage == pytest.approx(256 / 1023)

@@ -2,6 +2,8 @@
 
 ## Scope
 
+Compatibility baseline: firmware `main` at `21588c1` (2026-10-26). AI01, AI02 and DINPUT are outside the LabBench I/O product scope. Their old declarations do not establish supported features; reserved wire IDs must not be reassigned.
+
 This document describes the implemented Embedded Communication Protocol (ECP) functions and messages handled by the LabBench I/O (LIO) firmware communication peripheral.
 
 Evidence was taken from code only, primarily:
@@ -555,19 +557,10 @@ Description:
 
 On success, starts immediately for `TRIG_NONE` or enters pending state for external trigger sources, then returns ACK.
 
-[IMPLEMENTED] `TRIG_INTERFACE_PORT` (5) selects DINPUT on the INTERFACE connector for stimulus programs, waveforms and trigger sequences. TRIG IN and DINPUT each accept rising edges with an independent fixed 20 ms deadband (`TRIGGER_INPUT_DEADBAND_MS`). The first edge after initialization is eligible immediately; an input already HIGH at initialization does not trigger. Ignored edges do not extend the window, change timing references, or emit events. A fresh rising edge is required at or after expiry; a held-HIGH level never triggers on expiry. STOP, START and automatic rearming preserve the deadband. Interface output polarity does not change input polarity.
-
-[IMPLEMENTED] Each accepted edge marks its own timing source and queues one Event message: 4 for TRIG IN or 12 for DINPUT, independently of generation state. Only the configured source starts pending generation; ACTIVE generation is not restarted. Either response port can select `SOURCE_INTERFACE` (4) to measure from the most recent accepted DINPUT edge. Initialization-time timing behavior before the first edge is retained.
-
-[REQUIRED, HARDWARE VERIFICATION PENDING] Accepted trigger-to-ACTIVE delay remains at most 1 ms (TR-01.04). The deadband suppresses later edges without delaying the accepted edge. Physical pulse capture and latency require bench verification.
-
-Compatibility: deploy firmware and a host library supporting trigger source 5, timing source 4 and event 12 together. Older firmware may reject source 5; older clients cannot decode event 12. Major-version identification alone does not establish this capability. No fallback to TRIG IN occurs. `SOURCE_EOL` is a non-source sentinel; its Python value changes from 4 to 5 to match firmware.
-
-
 Implemented trigger handling:
 
 - `TRIG_NONE`: starts internally immediately. `restartOnCompletion` is rejected.
-- `TRIG_IN`, `TRIG_BUTTON`, `TRIG_TRIGGER_PORT01`, `TRIG_TRIGGER_PORT02`, `TRIG_INTERFACE_PORT`: stores pending start configuration.
+- `TRIG_IN`, `TRIG_BUTTON`, `TRIG_TRIGGER_PORT01`, `TRIG_TRIGGER_PORT02`: stores pending start configuration.
 - Other values return `ECP_INVALID_TRIGGER_ERR`.
 
 Possible handler errors:
@@ -932,8 +925,8 @@ Invalid request length returns `ECP_INVALID_REQUEST_LENGTH_ERR`.
 | `0x91` | `BUTTON_MSG` | 10 | Yes |
 | `0x92` | `DEVICE_CHANGED_MSG` | Unknown | Defined, not emitted |
 | `0x93` | `TRIGGER_MSG` | 9 | Yes |
-| `0x94` | `ANALOG_INPUT_MSG` | 13 in CommLib | Defined, not emitted |
-| `0x95` | `THRESHOLD_MSG` | 19 | Yes |
+| `0x94` | Reserved legacy declaration | — | Not supported or emitted |
+| `0x95` | `THRESHOLD_MSG` | 19 | Serializer retained; no current sensor producer |
 | `0xFF` | `PRINTF_MSG` | Variable | Yes |
 
 ### `SYSTEM_STATE_UPDATE` (`0x80`)
@@ -1018,25 +1011,13 @@ Payload length: 9.
 | 4 | `uint8` | Timer ticks per millisecond |
 | 5 | `uint32` | Trigger time in timer ticks |
 
-### `ANALOG_INPUT_MSG` (`0x94`)
+### Reserved message code `0x94`
 
-[IMPLEMENTED] The code is defined in `SystemConfig.h`, and CommLib defines a 13-byte message layout.
-
-[UNKNOWN] No analyzed firmware code emits this message.
-
-CommLib layout:
-
-| Offset | Type | Meaning |
-| ---: | --- | --- |
-| 0 | `uint8` | Pin |
-| 1 | `uint16` | Signal |
-| 3 | `int32` | Calibration coefficient `a`, fixed-point Q12 in CommLib |
-| 7 | `int32` | Calibration coefficient `b`, fixed-point Q12 in CommLib |
-| 11 | `uint16` | Maximum value |
+`ANALOG_INPUT_MSG` remains a legacy firmware/CommLib declaration. Firmware main does not emit it and the Python API does not expose a decoder or callback. Do not use this code for a supported message or reuse its ID.
 
 ### `THRESHOLD_MSG` (`0x95`)
 
-[IMPLEMENTED] Sent by `System_OnThreshold`.
+[IMPLEMENTED] `System_OnThreshold` serializes this layout, but the main sensor timer does not call `SensorDevice_SendThreshold`. The Python decoder/callback remains for compatibility; no automatic stream is promised.
 
 Payload length: 19.
 
@@ -1135,9 +1116,9 @@ Payload length: variable string length.
 | `ResponsePort` | `0` = `RESPONSE_PORT01`, `1` = `RESPONSE_PORT02` |
 | `ResponseDevice` | `0` = `DEVICE_NONE`, `1` = `DEVICE_SCALE`, `2` = `DEVICE_DIGITAL`, `3` = `DEVICE_BUTTON`, `4` = `DEVICE_RESERVED01`, `5` = `DEVICE_SENSOR`, `6` = `DEVICE_TRIGGER`, `7` = `DEVICE_RESPONSE_INPUT`, `8` = `DEVICE_RESERVED02`, `9` = `DEVICE_RESERVED03` |
 | `DeviceSubclass` | `0` = `DEVICE_SUBCLASS_NONE`, `1` through `9` = `DEVICE_SUBCLASS01` through `DEVICE_SUBCLASS09` |
-| `TriggerSource` | `0` = `TRIG_NONE`, `1` = `TRIG_IN`, `2` = `TRIG_BUTTON`, `3` = `TRIG_TRIGGER_PORT01`, `4` = `TRIG_TRIGGER_PORT02`, `5` = `TRIG_INTERFACE_PORT` |
+| `TriggerSource` | `0` = `TRIG_NONE`, `1` = `TRIG_IN`, `2` = `TRIG_BUTTON`, `3` = `TRIG_TRIGGER_PORT01`, `4` = `TRIG_TRIGGER_PORT02` |
 | `UpdateRate` | `0` = 125 Hz, `1` = 250 Hz, `2` = 500 Hz, `3` = 1000 Hz, `4` = 2000 Hz, `5` = 5000 Hz, `6` = 10000 Hz, `7` = 20000 Hz |
-| `TimingSource` | `0` = `SOURCE_TRIG_IN`, `1` = `SOURCE_GENERATOR_START`, `2` = `SOURCE_PORT01`, `3` = `SOURCE_PORT02`, `4` = `SOURCE_INTERFACE`, `5` = `SOURCE_EOL` (sentinel, not a timing source) |
+| `TimingSource` | `0` = `SOURCE_TRIG_IN`, `1` = `SOURCE_GENERATOR_START`, `2` = `SOURCE_PORT01`, `3` = `SOURCE_PORT02`, `4` = `SOURCE_EOL` |
 | `VoltageLevel` | `0` = `VOLTAGE_LEVEL_UNCONNECTED`, `1` = `VOLTAGE_LEVEL_V3P3`, `2` = `VOLTAGE_LEVEL_V5P0`, `3` = `VOLTAGE_LEVEL_INVALID` |
 | `Logic` | `0` = `LOGIC_POSITIVE`, `1` = `LOGIC_NEGATIVE` |
 | `CalibratorID` | `0` = `ID_RSP01_CALIBRATOR`, `1` = `ID_RSP02_CALIBRATOR` |
@@ -1154,9 +1135,6 @@ Payload length: variable string length.
 | 3 | `RES2_DETECT` |
 | 4 | `RES1_DDF06` |
 | 5 | `RES2_DDF06` |
-| 6 | `TRIG_S13` |
-| 7 | `TRIG_S25` |
-| 8 | `TRIG_MISC` |
 | 9 | `TRIG_VTL` |
 | 10 | `TRIG_VTH` |
 | 11 | `SUPPLY_VOLTAGE` |
@@ -1177,7 +1155,6 @@ Payload length: variable string length.
 | 9 | `EVT_TRIGGER_PORT02` |
 | 10 | `EVT_THRESHOLD_PORT01` |
 | 11 | `EVT_THRESHOLD_PORT02` |
-| 12 | `EVT_INTERFACE_TRIGGER_ACTIVE` |
 
 ## Implementation Notes and Gaps
 
@@ -1188,3 +1165,5 @@ Payload length: variable string length.
 [IMPLEMENTED] `WRITE_SERIAL_NUMBER` and `READ_CALIBRATION` read request fields without validating request length. Their expected request lengths are documented from the accessed fields and CommLib definitions.
 
 [IMPLEMENTED] `DEVICE_CHANGED_MSG` and `ANALOG_INPUT_MSG` are defined message codes, but no analyzed firmware path emits them.
+
+ADC selector values 6, 7 and 8 remain reserved legacy firmware declarations; they are excluded from supported product diagnostics and Python selectors. Supported selector values retain their original wire IDs.

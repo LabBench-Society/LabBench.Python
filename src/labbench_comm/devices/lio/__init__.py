@@ -58,7 +58,6 @@ from .functions import (
     WriteSerialNumber,
 )
 from .messages import (
-    AnalogInputMessage,
     ButtonMessage,
     EventMessage,
     SignalMessage,
@@ -116,7 +115,6 @@ __all__ = [
     "Stop",
     "WriteCalibration",
     "WriteSerialNumber",
-    "AnalogInputMessage",
     "ButtonMessage",
     "EventMessage",
     "SignalMessage",

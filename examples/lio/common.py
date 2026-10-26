@@ -66,7 +66,6 @@ def attach_print_callbacks(device: lio.LIOCentral) -> None:
     device.button_received.append(print_button)
     device.trigger_received.append(print_trigger)
     device.threshold_received.append(print_threshold)
-    device.analog_input_received.append(print_analog_input)
 
 
 def packet_hex(packet: Packet) -> str:
@@ -317,12 +316,4 @@ def print_threshold(device: lio.LIOCentral, msg: lio.ThresholdMessage) -> None:
         f"THRESHOLD port={msg.port.name:<15} "
         f"value={msg.value:0.3f} "
         f"response_time={msg.response_time}ms"
-    )
-
-
-def print_analog_input(device: lio.LIOCentral, msg: lio.AnalogInputMessage) -> None:
-    print(
-        f"ANALOG pin={msg.pin} "
-        f"value={msg.value:0.3f} "
-        f"voltage={msg.voltage:0.3f}V"
     )

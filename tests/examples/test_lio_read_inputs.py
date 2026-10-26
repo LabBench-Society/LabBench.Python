@@ -43,7 +43,6 @@ class FakeDevice:
         self.button_received = []
         self.trigger_received = []
         self.threshold_received = []
-        self.analog_input_received = []
         self.analog_channels: list[lio.AnalogChannel] = []
         self.functions: list[str] = []
 

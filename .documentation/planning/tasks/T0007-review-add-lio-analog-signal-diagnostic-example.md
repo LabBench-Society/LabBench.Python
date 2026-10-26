@@ -1,5 +1,10 @@
 # Add LIO Analog Signal Diagnostic Example
 
+Historical task context: interface analog APIs/selectors mentioned below were removed
+on 2026-10-26 for firmware main compatibility. Current public API is documented in
+`docs/lio.md`; do not restore removed interface inputs from this task history.
+
+
 ## Issue Metadata
 
 - **ID:** `T0007`

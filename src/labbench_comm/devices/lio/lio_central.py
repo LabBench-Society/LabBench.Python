@@ -12,7 +12,6 @@ from labbench_comm.devices.lio.definitions import (
     SystemError,
 )
 from labbench_comm.devices.lio.messages import (
-    AnalogInputMessage,
     ButtonMessage,
     EventMessage,
     SignalMessage,
@@ -34,7 +33,6 @@ class LIOCentral(Device):
         self.add_message(SignalMessage())
         self.add_message(ButtonMessage())
         self.add_message(TriggerMessage())
-        self.add_message(AnalogInputMessage())
         self.add_message(ThresholdMessage())
 
         self.port01 = ResponseDevice.DEVICE_NONE
@@ -70,7 +68,6 @@ class LIOCentral(Device):
         self.event_received = []
         self.signal_received = []
         self.button_received = []
-        self.analog_input_received = []
         self.trigger_received = []
         self.threshold_received = []
 
@@ -146,13 +143,6 @@ class LIOCentral(Device):
             return
 
         for cb in self.button_received:
-            cb(self, message)
-
-    def on_analog_input_message(self, message: AnalogInputMessage) -> None:
-        if message is None:
-            return
-
-        for cb in self.analog_input_received:
             cb(self, message)
 
     def on_trigger_message(self, message: TriggerMessage) -> None:

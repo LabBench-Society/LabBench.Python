@@ -21,7 +21,7 @@ Protocol conventions matter for most changes: function packets use codes below `
 Supported device surfaces are:
 
 - CPAR+: `CPARplusCentral` targets manufacturer `InventorsWay`, device id `4`, baudrate `38400`, status/event messages, operating mode and waveform-program functions, a 6-byte waveform instruction codec, stimulation-state tracking, captured stimulation samples, and an optional background ping loop used as a stimulation dead-man mechanism.
-- LIO: `LIOCentral` targets manufacturer `InventorsWay`, device id `2`, firmware major version `>= 2`, baudrate `57600`, status/event/signal/button/trigger/analog/threshold messages, response-port state tracking, calibration/event access, waveform/stimulus/trigger-sequence output functions, direct voltage and interface logic functions, and callback lists for incoming message types.
+- LIO: `LIOCentral` targets manufacturer `InventorsWay`, device id `2`, firmware major version `>= 2`, baudrate `57600`, status/event/signal/button/trigger/threshold messages, response-port state tracking, calibration/event access, waveform/stimulus/trigger-sequence output functions, direct voltage and interface logic functions, and callback lists for incoming message types.
 
 The examples are hardware workflows, not isolated sample snippets. LIO examples cover identification, input monitoring, analog reads, voltage output, stimulus programs, waveform output, trigger sequences, and calibration/event records. CPAR+ examples cover pressure stimulus workflows and plotting stimulation data. Output-driving examples can actuate connected hardware.
 

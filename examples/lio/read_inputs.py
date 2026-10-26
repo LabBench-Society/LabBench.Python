@@ -16,8 +16,6 @@ from common import (
 DEFAULT_CHANNELS = [
     lio.AnalogChannel.RES1_RATING,
     lio.AnalogChannel.RES1_DETECT,
-    lio.AnalogChannel.TRIG_S13,
-    lio.AnalogChannel.TRIG_S25,
     lio.AnalogChannel.SUPPLY_VOLTAGE,
 ]
 

@@ -1,5 +1,10 @@
 # LabBench I/O
 
+Compatibility baseline: firmware main `21588c1`. Interface AI01, AI02 and DINPUT
+are outside product scope. Response-port Signal reporting, calibration, configurable
+sample periods and supported analog diagnostics remain available.
+
+
 LabBench I/O support is exposed from `labbench_comm.devices.lio`. The public
 surface includes `LIOCentral`, LIO enums and helpers, device functions, and
 unsolicited message classes.
@@ -48,7 +53,7 @@ rules, see [Core Concepts](concepts.md).
 
 ## State And Callbacks
 
-`LIOCentral` registers LIO status, event, signal, button, trigger, analog input,
+`LIOCentral` registers LIO status, event, signal, button, trigger,
 and threshold messages. Message handlers update latest state where the central
 keeps state, then invoke callback lists. Callback functions receive
 `(device, message)`.
@@ -59,9 +64,11 @@ keeps state, then invoke callback lists. Callback functions receive
 | `event_received` | `EventMessage` | none |
 | `signal_received` | `SignalMessage` | For `RESPONSE_PORT01`: `value01`, `signal01`, `range01`, `a01`, `b01`, `voltage01`, `target01`, `target01_low_limit`, `target01_high_limit`; for `RESPONSE_PORT02`: matching `*02` fields |
 | `button_received` | `ButtonMessage` | none |
-| `analog_input_received` | `AnalogInputMessage` | none |
 | `trigger_received` | `TriggerMessage` | none |
 | `threshold_received` | `ThresholdMessage` | none |
+
+The Threshold decoder and callback remain for compatibility; firmware main has
+no current sensor producer for this message.
 
 Callbacks run from the async receive path. Keep them short; schedule slow work
 into a queue or task from the callback.
@@ -87,7 +94,7 @@ communicate with connected hardware.
 - Interface status: execute `lio.GetInterfaceStatus()` and read
   `low_byte_level`, `high_byte_level`, `valid`, and `logic`.
 - Response-port state: append callbacks for status, signal, button, trigger,
-  threshold, analog input, and event messages, then keep the device context open
+  and event messages, then keep the device context open
   while the firmware emits messages.
 - Calibration records: execute `lio.ReadCalibration()`, set `calibrator`, and
   read `valid_marker`, `a`, `ab`, `b`, `bb`, `maximum`, and `checksum`.
@@ -167,7 +174,7 @@ only when the matching write flag is present.
 | Waveform timing fields | `period` and `offset` are milliseconds converted to samples; values above `65535` samples raise `ValueError`. A nonzero period must be long enough for `offset + len(samples)`. |
 | Calibration coefficients | Calibration `a` and `b` use raw signed 32-bit Q12 values; public float properties divide by `4096`. |
 | Signal and threshold normalized value | `value` is `signal / range`, clipped to `0.0..1.0`; if range is `0`, value is `0.0`. |
-| Signal, threshold, and analog voltage | `voltage` is computed as `a * signal / 1023.0 + b`. |
+| Signal and threshold voltage | `voltage` is computed as `a * signal / 1023.0 + b`. |
 | Button and trigger time | Message time is raw ticks divided by ticks-per-millisecond; if the divisor is `0`, time is `0`. |
 
 `SetInterfaceLogic` raises `ValueError` when asked to use
@@ -225,7 +232,6 @@ are at or above `0x80`.
 | `SignalMessage` | `0x90` | 21 | Response-port signal, calibration, range, target, high limit, low limit | `port`, `device`, `sub_class`, `signal`, `a`, `b`, `range`, `value`, `target`, `high_limit`, `low_limit`, `voltage` |
 | `ButtonMessage` | `0x91` | 10 | Response-port button ID, state, and timestamp | `port`, `device`, `sub_class`, `button`, `state`, `time` |
 | `TriggerMessage` | `0x93` | 9 | Response-port trigger code and timestamp | `port`, `device`, `sub_class`, `trigger_code`, `time` |
-| `AnalogInputMessage` | `0x94` | 13 | Analog pin signal, calibration, and range | `pin`, `signal`, `a`, `b`, `range`, `value`, `voltage` |
 | `ThresholdMessage` | `0x95` | 19 | Response-port threshold signal, calibration, range, and response time | `port`, `device`, `sub_class`, `signal`, `a`, `b`, `range`, `response_time`, `value`, `voltage` |
 
 The IDD also documents firmware-defined `DEVICE_CHANGED_MSG` (`0x92`) and
@@ -244,24 +250,3 @@ editable mode:
 python -m pip install -e .[dev]
 python examples/lio/device_overview.py --port COM3
 ```
-
-
-## DINPUT triggering and response timing
-
-Use `Start.trigger = InputTriggerSource.TRIG_INTERFACE_PORT` (5) for stimulus
-programs, waveforms or trigger sequences. Select
-`SetTimingSource.source = TimingSource.SOURCE_INTERFACE` (4) independently on each
-response port. Accepted DINPUT edges produce `EventID.EVT_INTERFACE_TRIGGER_ACTIVE`
-(12); TRIG IN retains event 4.
-
-Both inputs accept rising edges immediately and suppress further edges independently
-for 20 ms. Ignored edges do not extend this interval or reset response timing. A new
-rising edge is required afterward; a held HIGH does not retrigger. STOP, START and
-automatic rearming retain the interval. Input polarity is independent of interface
-output logic. The 1 ms trigger-to-ACTIVE requirement needs hardware verification;
-the deadband does not add a 20 ms delay to an accepted trigger.
-
-Deploy this library with DINPUT-capable firmware. Older firmware can reject source
-5; older libraries cannot decode event 12. The major-version check alone does not
-guarantee support, and no fallback to TRIG IN occurs. `TimingSource.SOURCE_EOL`
-is a sentinel, not a selectable source, and now has value 5.
